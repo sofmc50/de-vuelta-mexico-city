@@ -125,7 +125,7 @@
     }
     canvasContext.setTransform(ratio, 0, 0, ratio, 0, 0);
     canvasContext.clearRect(0, 0, width, height);
-    canvasContext.strokeStyle = '#b7c999';
+    canvasContext.strokeStyle = '#ffae27';
     canvasContext.lineWidth = 1;
     if (!active || !analyser) {
       canvasContext.globalAlpha = .45;
@@ -151,7 +151,7 @@
       const value = spectrum[bin] / 255;
       const barHeight = Math.max(1, value * height * .94);
       canvasContext.globalAlpha = .35 + value * .65;
-      canvasContext.fillStyle = '#d8e7a6';
+      canvasContext.fillStyle = index % 3 === 0 ? '#ed3c93' : '#ffae27';
       canvasContext.fillRect(index * spacing, (height - barHeight) / 2, Math.max(1, spacing * .38), barHeight);
     }
     canvasContext.globalAlpha = 1;
@@ -289,9 +289,9 @@
       if (manifest.audio && audio.getAttribute('src') !== manifest.audio) { audio.src = manifest.audio; audio.load(); }
       if (manifest.audio) byId('audio-download').href = manifest.audio;
       const first = manifest.photos.find(photo => photo.src.endsWith('/ofrenda.jpg')) || manifest.photos[0] || manifest.chapters[0];
-      const second = manifest.photos.find(photo => photo.src.endsWith('/arrival.jpg')) || manifest.photos[1] || manifest.chapters[1] || first;
+      const second = manifest.photos.find(photo => photo.src.endsWith('/ofrenda.jpg')) || manifest.photos[1] || manifest.chapters[1] || first;
       if (first) { setImage(byId('hero-image'), first.poster || first.src, first.caption || first.title); byId('hero-caption').textContent = first.title || 'A few days back home.'; }
-      if (second) setImage(byId('hero-detail-image'), second.poster || second.src, second.caption || second.title);
+      if (second) setImage(byId('hero-detail-image'), second.poster || second.src, 'Marigolds and candlelight at the base of the ofrenda.');
       byId('stamp-duration').textContent = String(Math.round(manifest.duration));
       document.querySelector('.duration-stamp').setAttribute('aria-label', `${Math.round(manifest.duration)} seconds of Mexico City`);
       if (audio.paused) setStatus(`A ${Math.round(manifest.duration)}-second sound postcard`);

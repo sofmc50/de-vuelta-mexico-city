@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f1e9">
+  <meta name="theme-color" content="#24102f">
   <meta name="description" content="De vuelta. A sound and visual postcard from Sofia Carrillo’s recent trip home to Mexico City.">
   <title>De vuelta. — A Mexico City sound & visual postcard</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%2319221d%27/%3E%3Ctext x=%2714%27 y=%2748%27 font-family=%27Georgia,serif%27 font-style=%27italic%27 font-size=%2752%27 fill=%27%23f3f1e9%27%3Ed%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%2324102f%27/%3E%3Ctext x=%2714%27 y=%2748%27 font-family=%27Georgia,serif%27 font-style=%27italic%27 font-size=%2752%27 fill=%27%23ffae27%27%3Ed%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
@@ -18,10 +18,69 @@
     <a class="header-link" href="#listen">Come listen <span aria-hidden="true">◌</span></a>
   </header>
 
+  <div class="papel-garland" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 150" fill="none">
+  <defs>
+    <path id="paper" d="M-60 0H60V72l-10 10-10-5-10 9-10-5-10 9-10-5-10 5-10-9-10 5-10-9-10 5-10-10Z"/>
+    <g id="perforations" fill="#000">
+      <path d="m-46 12 4 5-4 5-4-5Zm92 0 4 5-4 5-4-5ZM-46 52l4 5-4 5-4-5Zm92 0 4 5-4 5-4-5Z"/>
+      <circle cx="-46" cy="35" r="2"/><circle cx="46" cy="35" r="2"/>
+      <circle cx="-29" cy="11" r="2"/><circle cx="29" cy="11" r="2"/>
+      <circle cx="-29" cy="69" r="2"/><circle cx="29" cy="69" r="2"/>
+      <path d="m-37 76 5-5 5 5-5 3Zm64 0 5-5 5 5-5 3Z"/>
+    </g>
+    <mask id="flower" x="-60" y="0" width="120" height="90" maskUnits="userSpaceOnUse">
+      <path d="M-60 0H60V90H-60Z" fill="#fff"/>
+      <use href="#perforations"/>
+      <g fill="#000">
+        <circle cy="39" r="6"/>
+        <ellipse cy="21" rx="5" ry="9"/>
+        <ellipse cy="57" rx="5" ry="9"/>
+        <ellipse cx="18" cy="39" rx="9" ry="5"/>
+        <ellipse cx="-18" cy="39" rx="9" ry="5"/>
+        <ellipse cy="21" rx="5" ry="9" transform="rotate(45 0 39)"/>
+        <ellipse cy="21" rx="5" ry="9" transform="rotate(135 0 39)"/>
+        <ellipse cy="21" rx="5" ry="9" transform="rotate(225 0 39)"/>
+        <ellipse cy="21" rx="5" ry="9" transform="rotate(315 0 39)"/>
+        <path d="m0 73 5 5-5 4-5-4Z"/>
+      </g>
+    </mask>
+    <mask id="heart" x="-60" y="0" width="120" height="90" maskUnits="userSpaceOnUse">
+      <path d="M-60 0H60V90H-60Z" fill="#fff"/>
+      <use href="#perforations"/>
+      <g fill="#000">
+        <path d="M0 57c-7-7-22-16-22-27 0-12 15-16 22-5 7-11 22-7 22 5 0 11-15 20-22 27Z"/>
+        <path d="m0 7 4 5-4 5-4-5Zm0 59 6 7-6 7-6-7Z"/>
+        <path d="M-29 43q-10 3-5 13 9-2 5-13Zm58 0q10 3 5 13-9-2-5-13Z"/>
+      </g>
+    </mask>
+    <mask id="diamond" x="-60" y="0" width="120" height="90" maskUnits="userSpaceOnUse">
+      <path d="M-60 0H60V90H-60Z" fill="#fff"/>
+      <use href="#perforations"/>
+      <g fill="#000">
+        <path d="m0 20 17 19L0 58-17 39Z"/>
+        <path d="m0 5 5 6-5 6-5-6Zm0 57 5 6-5 6-5-6Zm-30-26 7 8-7 8-7-8Zm60 0 7 8-7 8-7-8Z"/>
+        <path d="m-21 16 8 7-5 5-7-8Zm42 0 4 4-7 8-5-5ZM-21 54l8-3-5 9-7-2Zm42 0 4 4-7 2-5-9Z"/>
+        <circle cy="78" r="2"/>
+      </g>
+    </mask>
+  </defs>
+  <path d="M-12 6Q720 112 1452 6" stroke="#fff2d9" stroke-opacity=".62" stroke-width="1.25"/>
+  <g transform="translate(94 20) rotate(7)"><use href="#paper" fill="#ffae27" mask="url(#flower)"/></g>
+  <g transform="translate(250 37) rotate(5)"><use href="#paper" fill="#ed3c93" mask="url(#heart)"/></g>
+  <g transform="translate(406 49) rotate(3.5)"><use href="#paper" fill="#9567dc" mask="url(#diamond)"/></g>
+  <g transform="translate(562 56) rotate(1.8)"><use href="#paper" fill="#fff2d9" mask="url(#flower)"/></g>
+  <g transform="translate(718 59)"><use href="#paper" fill="#ffae27" mask="url(#heart)"/></g>
+  <g transform="translate(874 56) rotate(-1.8)"><use href="#paper" fill="#ed3c93" mask="url(#diamond)"/></g>
+  <g transform="translate(1030 49) rotate(-3.5)"><use href="#paper" fill="#9567dc" mask="url(#flower)"/></g>
+  <g transform="translate(1186 37) rotate(-5)"><use href="#paper" fill="#fff2d9" mask="url(#heart)"/></g>
+  <g transform="translate(1342 20) rotate(-7)"><use href="#paper" fill="#ffae27" mask="url(#diamond)"/></g>
+</svg>
+</div>
+
   <main>
     <section class="hero page-width" id="home" aria-labelledby="page-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="short-rule" aria-hidden="true"></span> Home, in sound & vision</p>
+        <p class="eyebrow"><span class="short-rule" aria-hidden="true"></span> Día de Muertos · Sound & vision</p>
         <h1 id="page-title">De<br> <em>vuelta.</em></h1>
         <div class="hero-intro">
           <p>Mexico City,<br> through my eyes & ears.</p>
@@ -31,7 +90,7 @@
       </div>
       <div class="hero-photos" aria-label="Photographs from my trip">
         <figure class="hero-main-photo"><img id="hero-image" src="assets/ofrenda.jpg" alt="An ofrenda filled with marigolds, candles, photographs, and papel picado." fetchpriority="high"><figcaption id="hero-caption">A few days back home.</figcaption></figure>
-        <figure class="hero-small-photo"><img id="hero-detail-image" src="assets/arrival.jpg" alt="Sunrise through an airplane window."><figcaption>Wish you could hear this.</figcaption></figure>
+        <figure class="hero-small-photo"><img id="hero-detail-image" src="assets/ofrenda.jpg" alt="Marigolds and candlelight at the base of the ofrenda."><figcaption lang="es">Cempasúchil y luz.</figcaption></figure>
         <div class="duration-stamp" aria-label="65 seconds of Mexico City"><span>PRESS PLAY</span><strong id="stamp-duration">65</strong><span>SECONDS OF HOME</span></div>
       </div>
       <div class="hero-footer"><span>Personal field recordings</span><span>By Sofia Carrillo</span><span>Ciudad de México</span></div>
@@ -74,10 +133,13 @@
       </div>
     </section>
 
+    <div class="diary-wrap">
     <section class="visual-diary page-width" id="moments" aria-labelledby="moments-title">
       <div class="section-heading"><div><p class="eyebrow">The visualscape</p><h2 id="moments-title">Little things.<br> <em>Still with me.</em></h2></div><p class="section-note">A few frames from the trip.<br> Click a photograph<br> to stay a little longer.</p></div>
       <div class="photo-grid" id="photo-grid"></div>
     </section>
+
+    </div>
 
     <section class="closing page-width" aria-labelledby="closing-title"><p class="eyebrow">A note from home</p><div class="closing-grid"><h2 id="closing-title">Some places<br> are a part <em>of you.</em></h2><div><p>These are pieces of my recent trip home to Mexico City. The images are mine. So are the sounds — collected in the videos I brought back, then edited into one small journey.</p><p>Turn it up, look around, and spend a moment there with me.</p><p class="signature">Sofia</p></div></div></section>
   </main>

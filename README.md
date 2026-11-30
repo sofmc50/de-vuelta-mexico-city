@@ -12,6 +12,10 @@ The 65-second soundscape moves from the quiet canals to a plaza and courtyard, t
 
 Press **Play soundscape** to listen. The visual changes with the chapters; you can also choose a memory yourself. The frequency display and subtle image treatment respond to the actual sound. The photos open into a larger view. Pause, seek, volume, reduced motion, a native audio player, and an audio download are included.
 
+## Visual direction
+
+The Día de Muertos palette draws on the original ofrenda photo: cempasúchil orange, magenta papel picado, violet, and candlelight cream. An original inline SVG cut-paper garland frames the page, while a close crop of the same ofrenda highlights flowers and candles. The sound-reactive display uses marigold and magenta.
+
 ## Technical focus
 
 - Semantic HTML5 audio and video; muted, inline video playback.
