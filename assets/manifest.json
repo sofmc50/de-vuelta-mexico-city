@@ -1,0 +1,81 @@
+{
+  "duration": 65,
+  "audio": "assets/de-vuelta-soundscape.mp3",
+  "chapters": [
+    {
+      "title": "On the water",
+      "caption": "Ducks drift past the yellow bow. The city begins to slow down.",
+      "type": "video",
+      "src": "assets/canal-ducks.mp4",
+      "poster": "assets/canal-ducks.jpg",
+      "start": 0
+    },
+    {
+      "title": "A slower rhythm",
+      "caption": "Trees, reflections, and a boat moving across the canal.",
+      "type": "video",
+      "src": "assets/canal.mp4",
+      "poster": "assets/canal.jpg",
+      "start": 8.9
+    },
+    {
+      "title": "Under the trees",
+      "caption": "A fountain and people passing through a leafy plaza.",
+      "type": "video",
+      "src": "assets/plaza.mp4",
+      "poster": "assets/plaza.jpg",
+      "start": 20.6
+    },
+    {
+      "title": "A pause in the city",
+      "caption": "Light filters through the glass roof of a garden courtyard.",
+      "type": "video",
+      "src": "assets/courtyard.mp4",
+      "poster": "assets/courtyard.jpg",
+      "start": 34
+    },
+    {
+      "title": "A melody in passing",
+      "caption": "Two musicians bring the wooden keys of a marimba to life.",
+      "type": "video",
+      "src": "assets/marimba.mp4",
+      "poster": "assets/marimba.jpg",
+      "start": 44.7
+    },
+    {
+      "title": "One last roar",
+      "caption": "The crowd becomes part of the spectacle at lucha libre.",
+      "type": "video",
+      "src": "assets/lucha.mp4",
+      "poster": "assets/lucha.jpg",
+      "start": 57.3
+    }
+  ],
+  "photos": [
+    {
+      "title": "The way home",
+      "caption": "Sunrise through an airplane window.",
+      "src": "assets/arrival.jpg"
+    },
+    {
+      "title": "A table to come back to",
+      "caption": "A meal from the trip: beans, salsa, and tortillas.",
+      "src": "assets/table.jpg"
+    },
+    {
+      "title": "Remembering in colour",
+      "caption": "An ofrenda filled with marigolds, candles, photographs, and papel picado.",
+      "src": "assets/ofrenda.jpg"
+    },
+    {
+      "title": "Around the table",
+      "caption": "Tacos and a shared table, another memory from the trip home.",
+      "src": "assets/tacos.jpg"
+    },
+    {
+      "title": "Inside the ring",
+      "caption": "A glimpse of the action at lucha libre.",
+      "src": "assets/ring.jpg"
+    }
+  ]
+}
