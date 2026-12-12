@@ -1,346 +1,324 @@
-import { scenes } from './scenes.js?v=fragments-1';
-import { fetchCityWeather } from './weather.js?v=fragments-1';
+import { albums } from './albums.js?v=album-1';
+import { fetchCityWeather, CITY_TIME_ZONE } from './weather.js?v=album-1';
 
-const $ = id => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
+const dialog = $('album-dialog');
 const audio = $('soundscape');
-const video = $('scene-video');
-const wheel = $('memory-wheel');
-const stage = $('memory-stage');
-const root = document.documentElement;
-$('load-note').hidden = true;
-const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
-const state = { index: -1, revealed: false, visited: new Set(), following: false,
-  still: motionQuery.matches, videoPaused: false, holding: false, weather: null };
-let analyser, audioContext, frequency, wave, frameId, holdFrame, holdStart;
-let audioRequest = 0, visualEnergy = 0, messageTimer, transitionTimer;
-let previousFocus = null, photoFlipped = false;
-const context = $('atmosphere').getContext('2d');
-const particles = Array.from({length: 25}, (_, i) => ({
-  x: (i * .6180339) % 1, y: (i * .381966) % 1,
-  size: 1 + i % 3, speed: .4 + (i % 5) * .13
-}));
+const storageKey = 'de-vuelta-album-v1';
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const state = { book: -1, page: 0, flipped: false, still: reducedMotion.matches, bookmarks: {}, visited: new Set(), weather: null };
+let lastFocusedBook = null;
+let audioContext, analyser, audioData, audioFrame;
+let soundRequest = 0;
+let pullEndedAt = -1000;
 
-// These buttons are an accessible alternative to dragging the flower.
-scenes.forEach((scene, index) => {
-  const angle = index * Math.PI / 3 - Math.PI / 2;
-  const button = document.createElement('button');
-  button.className = 'token';
-  button.dataset.index = index;
-  button.style.left = `${50 + Math.cos(angle) * 40}%`;
-  button.style.top = `${50 + Math.sin(angle) * 40}%`;
-  button.setAttribute('aria-label', `${scene.word}: ${scene.caption}`);
-  button.setAttribute('aria-pressed', 'false');
-  const image = document.createElement('img');
-  image.src = `assets/${scene.video}.jpg`; image.alt = ''; image.draggable = false;
-  const frame = document.createElement('span'); frame.className = 'token-image'; frame.append(image);
-  const word = document.createElement('span'); word.className = 'token-word'; word.textContent = scene.word;
-  button.append(frame, word);
-  button.addEventListener('click', () => setScene(index));
-  $('memory-tokens').append(button);
-  $('memory-progress').append(document.createElement('span'));
-});
-const tokens = [...document.querySelectorAll('.token')];
-
-function announce(message) {
-  clearTimeout(messageTimer); $('status-message').textContent = message;
-  messageTimer = setTimeout(() => { $('status-message').textContent = ''; }, 5000);
-}
-function timeLabel(seconds) { return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`; }
-function setFollowing(value) {
-  state.following = value;
-  $('journey-button').setAttribute('aria-pressed', String(value));
-  $('journey-button').innerHTML = value
-    ? '<span aria-hidden="true">◷</span> Pause the journey <small>Wander freely at any time</small>'
-    : '<span aria-hidden="true">◷</span> Let the sound lead <small>65 seconds</small>';
-}
-function updateProgress() {
-  [...$('memory-progress').children].forEach((dot, index) => dot.classList.toggle('found', state.visited.has(index)));
-  $('progress-label').textContent = state.visited.size === 6 ? 'All 6 fragments found. Make your own way back.' : `${state.visited.size} of 6 fragments found`;
-}
-function setBead(index) {
-  const angle = index * Math.PI / 3 - Math.PI / 2 + .36;
-  $('wander-bead').style.left = `${50 + Math.cos(angle) * 49}%`;
-  $('wander-bead').style.top = `${50 + Math.sin(angle) * 49}%`;
-}
-function safeSeek(time) {
-  if (audio.readyState > 0) { audio.currentTime = time; }
-  else audio.addEventListener('loadedmetadata', () => { audio.currentTime = scenes[state.index].start; }, {once:true});
-}
-async function syncVideo() {
-  const allowed = !state.still && !state.videoPaused && !state.revealed && !document.hidden;
-  $('video-button').hidden = state.revealed;
-  $('video-button').textContent = allowed ? 'Pause video' : 'Play video';
-  $('video-button').setAttribute('aria-pressed', String(allowed));
-  if (allowed) {
-    try { await video.play(); } catch { /* A still poster remains if the browser blocks motion. */ }
-  } else video.pause();
-}
-
-// Every navigation mechanism ends here: the scene is the single source of truth.
-function setScene(index, {fromSound = false, initial = false} = {}) {
-  index = (index + scenes.length) % scenes.length;
-  if (!fromSound) setFollowing(false);
-  if (state.index === index) return;
-  cancelHold();
-  state.index = index;
-  state.visited.add(index);
-  photoFlipped = false;
-  const scene = scenes[index];
-  setRevealed(false);
-  root.style.setProperty('--accent', scene.color);
-  root.style.setProperty('--glow', scene.glow);
-  $('scene-title').innerHTML = scene.title; // Only trusted text from our local scene data.
-  $('scene-intro').textContent = scene.intro;
-  $('scene-spanish').textContent = scene.spanish;
-  $('scene-count').textContent = `${index + 1} / ${scenes.length}`;
-  $('scene-caption').textContent = scene.caption;
-  $('scene-hint').textContent = scene.hint;
-  $('stage-word').textContent = scene.word;
-  $('stage-mode').textContent = 'A fragment of home';
-  $('reveal-title').textContent = scene.reveal;
-  $('reveal-note').textContent = scene.note;
-  $('extra-photo').hidden = !scene.extra;
-  $('extra-photo').textContent = 'Turn the photograph';
-  $('memory-photo').src = `assets/${scene.image}.jpg`;
-  $('memory-photo').alt = scene.note;
-  video.pause();
-  video.poster = `assets/${scene.video}.jpg`;
-  video.src = `assets/${scene.video}.mp4`;
-  video.setAttribute('aria-label', scene.caption);
-  video.load();
-  tokens.forEach((button, i) => {
-    button.setAttribute('aria-pressed', String(i === index));
-    button.classList.toggle('visited', state.visited.has(i));
-  });
-  setBead(index);
-  updateProgress();
-  if (!fromSound) safeSeek(scene.start);
-  syncVideo();
-  history.replaceState(null, '', `#${scene.id}`);
-  if (!initial) $('scene-announcement').textContent = `${scene.word}. ${scene.caption}`;
-  $('experience').classList.remove('changing');
-  void $('experience').offsetWidth;
-  $('experience').classList.add('changing');
-  clearTimeout(transitionTimer);
-  transitionTimer = setTimeout(() => $('experience').classList.remove('changing'), 680);
-}
-
-// Holding and the one-tap control reveal exactly the same content.
-function setRevealed(value) {
-  if (value) setFollowing(false);
-  state.revealed = value;
-  $('memory-photo').setAttribute('aria-hidden', String(!value));
-  video.setAttribute('aria-hidden', String(value));
-  if (value && state.index >= 0) $('scene-announcement').textContent = scenes[state.index].note;
-  root.style.setProperty('--hold', value ? 1 : 0);
-  $('memory-copy').hidden = !value;
-  $('reveal-button').setAttribute('aria-pressed', String(value));
-  $('reveal-button').textContent = value ? 'Return to the moment' : 'Or tap to reveal';
-  $('hold-label').textContent = value ? 'Memory held open' : 'Hold to remember';
-  $('stage-mode').textContent = value ? 'A memory within a memory' : 'A fragment of home';
-  if (state.index >= 0) syncVideo();
-}
-function cancelHold() {
-  state.holding = false; cancelAnimationFrame(holdFrame);
-  root.style.setProperty('--hold', state.revealed ? 1 : 0);
-}
-function startHold() {
-  if (state.revealed) return;
-  setFollowing(false);
-  state.holding = true; holdStart = performance.now();
-  const tick = now => {
-    if (!state.holding) return;
-    const amount = Math.min(1, (now - holdStart) / 850);
-    root.style.setProperty('--hold', amount.toFixed(3));
-    if (amount >= 1) {
-      state.holding = false; setRevealed(true);
-    } else holdFrame = requestAnimationFrame(tick);
-  };
-  holdFrame = requestAnimationFrame(tick);
-}
-$('hold-button').addEventListener('pointerdown', event => {
-  if (event.button !== 0) return;
-  event.preventDefault(); $('hold-button').setPointerCapture(event.pointerId); startHold();
-});
-['pointerup','pointercancel','lostpointercapture','blur'].forEach(type => $('hold-button').addEventListener(type, cancelHold));
-$('hold-button').addEventListener('keydown', event => { if ([' ', 'Enter'].includes(event.key)) { event.preventDefault(); if (!event.repeat) startHold(); } });
-$('hold-button').addEventListener('keyup', event => { if ([' ', 'Enter'].includes(event.key)) { event.preventDefault(); cancelHold(); } });
-$('reveal-button').addEventListener('click', () => { cancelHold(); setRevealed(!state.revealed); });
-$('extra-photo').addEventListener('click', () => {
-  photoFlipped = !photoFlipped;
-  const scene = scenes[state.index];
-  $('memory-photo').src = `assets/${photoFlipped ? scene.extra : scene.image}.jpg`;
-  $('memory-photo').alt = photoFlipped ? 'Tacos and a shared table from the trip home.' : scene.note;
-  $('extra-photo').textContent = photoFlipped ? 'Turn it back' : 'Turn the photograph';
-});
-
-// Convert pointer angle to one of six evenly spaced memory positions.
-let dragging = false;
-function wander(event) {
-  const bounds = wheel.getBoundingClientRect();
-  const x = event.clientX - (bounds.left + bounds.width / 2);
-  const y = event.clientY - (bounds.top + bounds.height / 2);
-  if (Math.hypot(x,y) < bounds.width * .17) return;
-  const angle = (Math.atan2(y,x) + Math.PI / 2 + Math.PI * 2) % (Math.PI * 2);
-  setScene(Math.round(angle / (Math.PI / 3)) % 6);
-}
-$('wander-bead').addEventListener('pointerdown', event => {
-  if (event.button !== 0) return;
-  event.preventDefault(); dragging = true;
-  $('wander-bead').setPointerCapture(event.pointerId); wander(event);
-});
-$('wander-bead').addEventListener('pointermove', event => { if (dragging) wander(event); });
-['pointerup','pointercancel','lostpointercapture'].forEach(type => $('wander-bead').addEventListener(type, () => { dragging = false; }));
-wheel.addEventListener('keydown', event => {
-  if (['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','Home','End'].includes(event.key)) {
-    event.preventDefault();
-    const next = event.key === 'Home' ? 0 : event.key === 'End' ? 5 : state.index + (['ArrowRight','ArrowDown'].includes(event.key) ? 1 : -1);
-    setScene(next);
-    if (event.target.classList.contains('token')) tokens[state.index].focus();
-  }
-});
-wheel.addEventListener('pointermove', event => {
-  if (state.still || event.pointerType === 'touch') return;
-  const rect = wheel.getBoundingClientRect();
-  wheel.style.setProperty('--mx', ((event.clientX - rect.left) / rect.width * 2 - 1).toFixed(2));
-  wheel.style.setProperty('--my', ((event.clientY - rect.top) / rect.height * 2 - 1).toFixed(2));
-});
-wheel.addEventListener('pointerleave', () => { wheel.style.setProperty('--mx', 0); wheel.style.setProperty('--my', 0); });
-
-async function enableAudio() {
-  const request = ++audioRequest;
+// Persistence is optional: blocked storage never prevents opening the album.
+function restoreBookmarks() {
   try {
-    const AudioClass = window.AudioContext || window.webkitAudioContext;
-    if (AudioClass && !audioContext) {
-      audioContext = new AudioClass(); analyser = audioContext.createAnalyser();
-      analyser.fftSize = 256; analyser.smoothingTimeConstant = .8;
-      const source = audioContext.createMediaElementSource(audio);
-      source.connect(analyser); analyser.connect(audioContext.destination);
-      frequency = new Uint8Array(analyser.frequencyBinCount);
-      wave = new Uint8Array(analyser.fftSize);
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    for (const album of albums) {
+      const page = saved.bookmarks?.[album.id];
+      if (Number.isInteger(page) && page >= 0 && page < album.pages.length) state.bookmarks[album.id] = page;
+      if (Array.isArray(saved.visited) && saved.visited.includes(album.id)) state.visited.add(album.id);
     }
-    if (audioContext?.state === 'suspended') await audioContext.resume();
-    if (request !== audioRequest) return;
+  } catch { /* A fresh shelf is the fallback for unavailable or old storage. */ }
+}
+function saveBookmarks() {
+  try { localStorage.setItem(storageKey, JSON.stringify({ bookmarks: state.bookmarks, visited: [...state.visited] })); } catch { /* Keep this visit in memory. */ }
+}
+function announce(text) { (dialog.open ? $('reader-announcement') : $('announcement')).textContent = text; }
+function updateProgress() {
+  $('visited-count').textContent = `${state.visited.size} of ${albums.length} books opened`;
+  document.querySelectorAll('.book').forEach((button, index) => {
+    const visited = state.visited.has(albums[index].id);
+    button.classList.toggle('visited', visited);
+    button.setAttribute('aria-label', `Open ${albums[index].title.replace('\n', ' ')}${visited ? ', bookmarked' : ''}`);
+  });
+}
+
+function buildShelf() {
+  albums.forEach((album, index) => {
+    const button = document.createElement('button');
+    button.className = 'book';
+    button.dataset.book = album.id;
+    button.setAttribute('aria-haspopup', 'dialog');
+    for (const [name, value] of Object.entries({ '--book-color': album.color, '--book-ink': album.ink, '--height': album.height, '--tilt': album.tilt })) button.style.setProperty(name, value);
+    const spine = document.createElement('span');
+    spine.className = 'book-spine';
+    spine.setAttribute('aria-hidden', 'true');
+    for (const [className, text] of [['spine-flower', '✳'], ['spine-title', album.short], ['spine-bottom', 'CDMX']]) {
+      const span = document.createElement('span'); span.className = className; span.textContent = text; spine.append(span);
+    }
+    const cover = document.createElement('span'); cover.className = 'book-cover'; cover.setAttribute('aria-hidden', 'true');
+    const title = document.createElement('span'); title.className = 'cover-title'; title.textContent = album.title;
+    const image = document.createElement('img'); image.className = 'cover-image'; image.src = `assets/${album.cover}.jpg`; image.alt = ''; image.draggable = false;
+    const byline = document.createElement('span'); byline.className = 'cover-author'; byline.textContent = 'Sofía Carrillo · México';
+    cover.append(title, image, byline);
+    const bookmark = document.createElement('span'); bookmark.className = 'bookmark'; bookmark.setAttribute('aria-hidden', 'true');
+    button.append(spine, cover, bookmark);
+    button.addEventListener('click', () => { if (performance.now() - pullEndedAt > 450) openBook(index); });
+    attachBookPull(button, index);
+    $('bookshelf').append(button);
+  });
+  updateProgress();
+}
+
+// A deliberate upward pull opens the book; tapping and Enter do the same thing.
+function attachBookPull(button, index) {
+  let start = null;
+  button.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    start = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    button.setPointerCapture(event.pointerId);
+  });
+  button.addEventListener('pointermove', (event) => {
+    if (!start) return;
+    const y = Math.min(0, Math.max(-75, event.clientY - start.y));
+    if (!state.still) button.style.setProperty('--pull', `${y}px`);
+  });
+  const finish = (event) => {
+    if (!start) return;
+    const shouldOpen = event.type === 'pointerup' && event.clientY - start.y < -45 && Math.abs(event.clientX - start.x) < 70;
+    if (button.hasPointerCapture(start.id)) button.releasePointerCapture(start.id);
+    start = null; button.style.removeProperty('--pull');
+    if (shouldOpen) { pullEndedAt = performance.now(); openBook(index); }
+  };
+  button.addEventListener('pointerup', finish);
+  button.addEventListener('pointercancel', finish);
+}
+
+function setRoute() {
+  const hash = state.book < 0 ? '#shelf' : `#${albums[state.book].id}/${state.page + 1}`;
+  history.replaceState(null, '', hash);
+}
+function openBook(index, page) {
+  if (!albums[index]) return;
+  pauseMedia();
+  state.book = index;
+  const album = albums[index];
+  state.page = Number.isInteger(page) ? Math.max(0, Math.min(page, album.pages.length - 1)) : (state.bookmarks[album.id] || 0);
+  lastFocusedBook = document.querySelector(`[data-book="${album.id}"]`);
+  state.visited.add(album.id);
+  if (!dialog.open) dialog.showModal();
+  renderPage(); updateProgress(); setRoute();
+  dialog.scrollTop = 0;
+  $('close-album').focus({ preventScroll: true });
+}
+function closeBook() {
+  pauseMedia();
+  if (dialog.open) dialog.close();
+  state.book = -1; setRoute();
+  lastFocusedBook?.focus({ preventScroll: true });
+}
+function renderPage(direction = '') {
+  const album = albums[state.book];
+  const page = album.pages[state.page];
+  state.flipped = false;
+  $('photo-card').classList.remove('flipped');
+  updateFlipState();
+  $('open-album').style.setProperty('--album-color', album.color);
+  $('album-category').textContent = album.category;
+  $('album-title').textContent = album.title;
+  $('album-subtitle').textContent = album.subtitle;
+  $('page-kicker').textContent = `${page.type === 'video' ? 'A moving picture' : 'A photograph'} · Mexico City`;
+  $('page-title-note').textContent = page.label;
+  $('page-caption').textContent = page.caption;
+  $('back-note').textContent = page.note;
+  $('photo-label').textContent = page.label;
+  const media = document.createElement(page.type === 'video' ? 'video' : 'img');
+  if (page.type === 'video') {
+    media.src = `assets/${page.file}.mp4`;
+    media.poster = `assets/${page.file}.jpg`;
+    media.controls = true; media.playsInline = true; media.muted = true; media.preload = 'metadata';
+    media.setAttribute('aria-label', `${page.label}. Silent video; use Listen to this memory for the field recording.`);
+  } else {
+    media.src = `assets/${page.file}.jpg`; media.alt = page.caption; media.draggable = false;
+  }
+  media.addEventListener('error', () => {
+    const message = document.createElement('p'); message.textContent = 'This memory could not load. Try reopening the book.';
+    $('media-mount').replaceChildren(message);
+  }, { once: true });
+  $('media-mount').replaceChildren(media);
+  $('flip-button').textContent = page.type === 'video' ? 'Read the note behind this scene' : 'Turn the photograph over';
+  $('previous-page').disabled = state.page === 0;
+  $('next-page').disabled = state.page === album.pages.length - 1;
+  $('page-corner').disabled = state.page === album.pages.length - 1;
+  $('page-count').textContent = `${state.page + 1} / ${album.pages.length}`;
+  $('reader-progress').textContent = `${album.short} · Book ${state.book + 1} of ${albums.length}`;
+  $('next-book').textContent = state.book === albums.length - 1 ? 'Return to the first book' : 'Open the next book';
+  state.bookmarks[album.id] = state.page; saveBookmarks();
+  $('open-album').classList.remove('turn-next', 'turn-previous');
+  if (direction && !state.still) {
+    void $('open-album').offsetWidth; // Restart the page-turn transition.
+    $('open-album').classList.add(`turn-${direction}`);
+  }
+  announce(`${album.short}, page ${state.page + 1} of ${album.pages.length}. ${page.label}.`);
+}
+function turnPage(step) {
+  if (state.book < 0) return;
+  const next = state.page + step;
+  if (next < 0 || next >= albums[state.book].pages.length) return;
+  pauseMedia(); state.page = next; renderPage(step > 0 ? 'next' : 'previous'); setRoute();
+}
+function updateFlipState() {
+  $('photo-front').inert = state.flipped;
+  $('photo-front').setAttribute('aria-hidden', String(state.flipped));
+  $('photo-back').setAttribute('aria-hidden', String(!state.flipped));
+  $('flip-button').setAttribute('aria-pressed', String(state.flipped));
+}
+function flipPhoto() {
+  state.flipped = !state.flipped;
+  $('media-mount').querySelector('video')?.pause();
+  $('photo-card').classList.toggle('flipped', state.flipped);
+  updateFlipState();
+  const type = albums[state.book].pages[state.page].type;
+  $('flip-button').textContent = state.flipped ? 'Return to the picture' : type === 'video' ? 'Read the note behind this scene' : 'Turn the photograph over';
+  announce(state.flipped ? albums[state.book].pages[state.page].note : 'Picture showing.');
+}
+
+// Swiping the paper or dragging its corner turns pages. Native video controls
+// are excluded so seeking and volume gestures keep their normal behaviour.
+function attachPageSwipe() {
+  let start = null;
+  $('open-album').addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    start = null;
+    if (event.target.closest('video,button,a')) return;
+    start = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  });
+  $('open-album').addEventListener('pointerup', (event) => {
+    if (!start || start.id !== event.pointerId) return;
+    const dx = event.clientX - start.x, dy = event.clientY - start.y;
+    if (event.currentTarget.hasPointerCapture(start.id)) event.currentTarget.releasePointerCapture(start.id);
+    start = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) turnPage(dx < 0 ? 1 : -1);
+  });
+  $('open-album').addEventListener('pointercancel', () => { start = null; });
+  let cornerX = null, cornerDragged = false;
+  $('page-corner').addEventListener('pointerdown', (event) => {
+    cornerX = event.clientX; cornerDragged = false; event.currentTarget.setPointerCapture(event.pointerId);
+  });
+  $('page-corner').addEventListener('pointerup', (event) => {
+    if (cornerX !== null && cornerX - event.clientX > 25) { cornerDragged = true; turnPage(1); }
+    cornerX = null;
+  });
+  $('page-corner').addEventListener('pointercancel', () => { cornerX = null; });
+  $('page-corner').addEventListener('click', () => { if (!cornerDragged) turnPage(1); cornerDragged = false; });
+}
+
+function pauseMedia() {
+  soundRequest += 1;
+  audio.pause();
+  $('media-mount').querySelector('video')?.pause();
+  updateSoundButton();
+}
+function updateSoundButton() {
+  const playing = !audio.paused;
+  $('memory-sound').setAttribute('aria-pressed', String(playing));
+  $('sound-label').textContent = playing ? 'Pause the memory' : 'Listen to this memory';
+  if (!playing) { cancelAnimationFrame(audioFrame); $('memory-sound').style.setProperty('--energy', 0); }
+}
+function initialiseAudio() {
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  if (!AudioEngine || audioContext) return;
+  audioContext = new AudioEngine();
+  const source = audioContext.createMediaElementSource(audio);
+  analyser = audioContext.createAnalyser(); analyser.fftSize = 256;
+  source.connect(analyser); analyser.connect(audioContext.destination);
+  audioData = new Uint8Array(analyser.frequencyBinCount);
+}
+function drawSound() {
+  if (audio.paused || state.still || !analyser) return;
+  analyser.getByteTimeDomainData(audioData);
+  const rms = Math.sqrt(audioData.reduce((sum, sample) => sum + ((sample - 128) / 128) ** 2, 0) / audioData.length);
+  $('memory-sound').style.setProperty('--energy', Math.min(1, rms * 4));
+  audioFrame = requestAnimationFrame(drawSound);
+}
+async function toggleSound() {
+  if (!audio.paused) { soundRequest += 1; audio.pause(); return; }
+  const request = ++soundRequest;
+  const requestedBook = state.book;
+  try {
+    initialiseAudio();
+    await audioContext?.resume();
+    if (request !== soundRequest || !dialog.open || state.book !== requestedBook) return;
+    const [start, end] = albums[state.book].sound;
+    if (audio.currentTime < start || audio.currentTime >= end - .1) audio.currentTime = start;
     await audio.play();
+    if (request !== soundRequest || !dialog.open || state.book !== requestedBook) { audio.pause(); return; }
+    updateSoundButton(); drawSound();
   } catch {
-    setFollowing(false); announce('Sound could not start. Tap Sound to try again. Every memory is still available.');
+    announce('Sound could not start. Please try again.'); updateSoundButton();
   }
 }
-function refreshAudioUI() {
-  const active = !audio.paused;
-  $('sound-button').setAttribute('aria-pressed', String(active));
-  $('sound-label').textContent = active ? 'Sound on' : 'Sound off';
-  $('playback-tools').hidden = !active;
-}
-audio.volume = .7;
-['play','pause'].forEach(type => audio.addEventListener(type, refreshAudioUI));
-$('sound-button').addEventListener('click', () => {
-  if (audio.paused) enableAudio();
-  else { ++audioRequest; audio.pause(); setFollowing(false); }
-});
-$('volume').addEventListener('input', event => { audio.volume = Number(event.target.value); });
-$('journey-button').addEventListener('click', () => {
-  if (state.following) { ++audioRequest; audio.pause(); setFollowing(false); return; }
-  setScene(0); safeSeek(0); setFollowing(true); enableAudio();
-});
+audio.addEventListener('pause', updateSoundButton);
 audio.addEventListener('timeupdate', () => {
-  $('audio-time').textContent = `${timeLabel(audio.currentTime)} / 1:05`;
-  if (state.following) {
-    const index = scenes.findIndex(scene => audio.currentTime >= scene.start && audio.currentTime < scene.end);
-    if (index >= 0 && index !== state.index) setScene(index, {fromSound:true});
-  } else if (!audio.paused && audio.currentTime >= scenes[state.index].end - .04) {
-    safeSeek(scenes[state.index].start);
+  if (state.book >= 0 && !audio.paused) {
+    const [start, end] = albums[state.book].sound;
+    if (audio.currentTime >= end - .05) audio.currentTime = start;
   }
 });
 audio.addEventListener('ended', () => {
-  if (state.following) { setFollowing(false); announce('Six fragments, one way home. You can return to any memory.'); }
-  else { safeSeek(scenes[state.index].start); enableAudio(); }
+  if (state.book >= 0) { audio.currentTime = albums[state.book].sound[0]; audio.play().catch(updateSoundButton); }
 });
-audio.addEventListener('error', () => { setFollowing(false); announce('The recording could not load. You can still explore the images.'); });
-video.addEventListener('error', () => { announce('This video could not load. Its still image and memory are still available.'); });
-$('video-button').addEventListener('click', () => {
-  if (state.still) { announce('Turn Stillness off to play video.'); return; }
-  state.videoPaused = !state.videoPaused; syncVideo();
-});
-function setStill(value) {
-  state.still = value; document.body.classList.toggle('still', value);
+function setStillness(value) {
+  state.still = value;
+  document.body.classList.toggle('still', value);
+  document.body.classList.toggle('motion-allowed', !value);
   $('motion-button').setAttribute('aria-pressed', String(value));
-  $('motion-button').textContent = value ? 'Stillness on' : 'Stillness';
-  syncVideo(); startAnimation();
+  if (value) { $('media-mount').querySelector('video')?.pause(); cancelAnimationFrame(audioFrame); $('memory-sound').style.setProperty('--energy', 0); }
+  else if (!audio.paused) drawSound();
 }
-$('motion-button').addEventListener('click', () => setStill(!state.still));
-motionQuery.addEventListener('change', event => setStill(event.matches));
 
-// One animation loop: measured audio energy and a restrained weather atmosphere.
-function resizeCanvas() {
-  if (!context) return;
-  const ratio = Math.min(devicePixelRatio || 1, 2);
-  $('atmosphere').width = innerWidth * ratio; $('atmosphere').height = innerHeight * ratio;
-  context.setTransform(ratio,0,0,ratio,0,0);
-}
-function render(now) {
-  if (!context) return;
-  context.clearRect(0,0,innerWidth,innerHeight);
-  let energy = 0;
-  if (analyser && !audio.paused && !state.still) {
-    analyser.getByteTimeDomainData(wave);
-    let sum = 0; for (const value of wave) sum += ((value - 128) / 128) ** 2;
-    energy = Math.min(1, Math.sqrt(sum / wave.length) * 5);
-  }
-  visualEnergy = visualEnergy * .8 + energy * .2;
-  root.style.setProperty('--energy', state.still ? 0 : visualEnergy.toFixed(3));
-  const weather = state.weather;
-  const wind = weather ? Math.min(weather.wind, 35) / 35 : .2;
-  const seconds = state.still ? 0 : now / 1000;
-  context.fillStyle = scenes[Math.max(0,state.index)].color;
-  context.strokeStyle = scenes[Math.max(0,state.index)].color;
-  particles.forEach(p => {
-    const x = ((p.x + seconds * .002 * (1 + wind) * p.speed) % 1) * innerWidth;
-    const y = ((p.y + seconds * (weather?.mood === 'rain' ? .035 : .002) * p.speed) % 1) * innerHeight;
-    context.globalAlpha = weather?.mood === 'cloud' ? .09 : .17;
-    if (weather?.mood === 'rain') { context.beginPath(); context.moveTo(x,y); context.lineTo(x + 3 + wind * 6, y + 9); context.stroke(); }
-    else { context.beginPath(); context.ellipse(x,y,p.size,p.size * .55,.7,0,Math.PI*2); context.fill(); }
-  });
-  if (!state.still && !document.hidden) frameId = requestAnimationFrame(render);
-}
-function startAnimation() { cancelAnimationFrame(frameId); render(performance.now()); }
-window.addEventListener('resize', () => { resizeCanvas(); if (state.still) startAnimation(); });
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { cancelAnimationFrame(frameId); cancelHold(); video.pause(); }
-  else { startAnimation(); syncVideo(); }
-});
-
-function showDialog(id) { previousFocus = document.activeElement; $(id).showModal(); }
-$('about-button').addEventListener('click', () => showDialog('about-dialog'));
-$('weather-button').addEventListener('click', () => showDialog('weather-dialog'));
-document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
-document.querySelectorAll('dialog').forEach(dialog => {
-  dialog.addEventListener('close', () => previousFocus?.focus());
-  dialog.addEventListener('click', event => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close(); } });
-});
-async function loadWeather() {
-  $('weather-retry').disabled = true;
-  $('weather-summary').textContent = 'Connecting to the city…';
+async function refreshWeather() {
+  $('refresh-weather').disabled = true;
+  $('weather-summary').textContent = 'Connecting to Mexico City…';
   try {
-    const weather = await fetchCityWeather(); state.weather = weather;
-    $('weather-summary').textContent = `${Math.round(weather.temperature)}°C · ${weather.condition}`;
-    const when = new Intl.DateTimeFormat('en',{timeZone:'America/Mexico_City',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(weather.observedAt));
-    $('weather-details').textContent = `${Math.round(weather.temperature)}°C · ${weather.condition}. Wind ${Math.round(weather.wind)} km/h. Modelled conditions for ${when}, Mexico City time. ${weather.mood === 'rain' ? 'Rain draws fine lines around the memory.' : weather.mood === 'cloud' ? 'Cloud cover softens the drifting petals.' : 'Clear skies bring a warmer field of drifting petals.'}`;
+    state.weather = await fetchCityWeather();
+    const weather = state.weather;
     document.body.dataset.weather = weather.mood;
-    if (state.still) startAnimation();
+    document.body.dataset.night = String(!weather.isDay);
+    document.documentElement.style.setProperty('--light', weather.mood === 'clear' ? 'rgba(255, 245, 207, .5)' : 'rgba(239, 243, 247, .28)');
+    $('weather-summary').textContent = `Mexico City · ${Math.round(weather.temperature)}°C · ${weather.condition}`;
+    const time = new Intl.DateTimeFormat('en', { timeZone: CITY_TIME_ZONE, hour: 'numeric', minute: '2-digit' }).format(new Date(weather.observedAt));
+    $('weather-detail').textContent = `${weather.condition}, ${Math.round(weather.temperature)}°C. Wind ${Math.round(weather.wind)} km/h. Modelled conditions for ${time}, Mexico City time. ${weather.isDay ? 'Daylight' : 'Evening light'} falls across the shelf.`;
   } catch {
     state.weather = null;
-    delete document.body.dataset.weather;
-    if (state.still) startAnimation();
-    $('weather-summary').textContent = 'Weather unavailable';
-    $('weather-details').textContent = 'The city’s current weather could not be reached. The atmosphere is neutral, and every memory remains available. Try refreshing when you are connected.';
-  } finally { $('weather-retry').disabled = false; }
+    delete document.body.dataset.weather; delete document.body.dataset.night;
+    document.documentElement.style.removeProperty('--light');
+    $('weather-summary').textContent = 'Mexico City · weather unavailable';
+    $('weather-detail').textContent = 'The city’s weather could not be reached. The shelf is using neutral light; every book still opens.';
+  } finally { $('refresh-weather').disabled = false; }
 }
-$('weather-retry').addEventListener('click', loadWeather);
-window.addEventListener('hashchange', () => {
-  const index = scenes.findIndex(scene => scene.id === location.hash.slice(1));
-  if (index >= 0) setScene(index);
+
+function readRoute() {
+  const [id, pageText] = location.hash.slice(1).split('/');
+  const legacy = { drift: 'agua', look: 'agua', gather: 'mesa', remember: 'memoria', listen: 'musica', resound: 'eco' };
+  const index = albums.findIndex(album => album.id === (legacy[id] || id));
+  if (index >= 0) openBook(index, pageText ? Number(pageText) - 1 : undefined);
+  else if (dialog.open) closeBook();
+}
+$('close-album').addEventListener('click', closeBook);
+dialog.addEventListener('cancel', (event) => { event.preventDefault(); closeBook(); });
+$('previous-page').addEventListener('click', () => turnPage(-1));
+$('next-page').addEventListener('click', () => turnPage(1));
+$('next-book').addEventListener('click', () => openBook((state.book + 1) % albums.length));
+$('flip-button').addEventListener('click', flipPhoto);
+$('memory-sound').addEventListener('click', toggleSound);
+$('motion-button').addEventListener('click', () => setStillness(!state.still));
+$('weather-button').addEventListener('click', () => $('weather-dialog').showModal());
+$('about-button').addEventListener('click', () => $('about-dialog').showModal());
+$('refresh-weather').addEventListener('click', refreshWeather);
+document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => $(button.dataset.close).close()));
+document.addEventListener('keydown', (event) => {
+  if (!dialog.open || event.target.closest('video,input,textarea')) return;
+  if (event.key === 'ArrowRight') { event.preventDefault(); turnPage(1); }
+  if (event.key === 'ArrowLeft') { event.preventDefault(); turnPage(-1); }
 });
-const initialIndex = scenes.findIndex(scene => scene.id === location.hash.slice(1));
-setScene(Math.max(0, initialIndex), {initial:true});
-resizeCanvas(); setStill(state.still); loadWeather();
+window.addEventListener('hashchange', readRoute);
+window.addEventListener('pagehide', pauseMedia);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseMedia(); });
+reducedMotion.addEventListener('change', (event) => setStillness(event.matches));
+restoreBookmarks(); buildShelf(); attachPageSwipe(); setStillness(state.still); readRoute(); refreshWeather();
+if (location.protocol === 'file:') announce('For all interactions, open this album on its GitHub Pages website.');

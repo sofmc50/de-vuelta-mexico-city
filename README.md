@@ -1,78 +1,86 @@
-# De vuelta — Home returns in fragments
+# De vuelta — A shelf of memories
 
-An experimental interface about Sofia Carrillo's recent trip home to Mexico City, developed for **The interface is the message**. The project builds on the original **Design with Sound & Vision** soundscape and trip media.
+An interactive photo album about Sofia Carrillo’s recent trip home to Mexico City, developed for **The interface is the message**. Five books hold photographs, moving pictures, and sounds from the trip. The project reuses the original **Design with Sound & Vision** media and 65-second soundscape.
 
 - [Live website](https://sofmc50.github.io/de-vuelta-mexico-city/)
 - [GitHub repository](https://github.com/sofmc50/de-vuelta-mexico-city)
-- [Design notebook in Figma](https://www.figma.com/design/WEFb2UZdtrbE8Ddg9n88Ty)
 - [Code walkthrough preparation](CODE-GUIDE.md)
+- [Album design documentation in Figma](https://www.figma.com/design/WEFb2UZdtrbE8Ddg9n88Ty)
 
 ## Concept
 
-Home returns through small sensory fragments: water, a table, light, a melody, a crowd. The interface makes remembering an action. A circular wheel allows visitors to move by association; holding a moment open reveals another image from the trip. Visitors can linger, change direction, or let the 65-second soundscape lead.
+Returning home becomes a collection of small memories: water, food, colour, music, and a crowd. The interface treats these memories as physical objects. Visitors pull a book from a shelf, turn its pages, and look behind a photograph. They choose their own order and can return to a bookmarked page.
 
-The weather layer connects the recorded trip to the city in the present. It uses current modelled conditions, clearly separated from weather in the original recordings. Captions are grounded in the supplied media and avoid unverified neighborhood names.
+The shelf’s layout and typography take inspiration from [Virtual Library](https://www.virtual-library.app/). This adaptation removes the search bar and replaces its library content with personal trip media. The weather connection adds a second sense of time: the photographs preserve the trip, while light around the shelf responds to Mexico City’s current modelled weather.
 
 ## Explore
 
-Drag the orange flower around the wheel, or select any of the six photographs. When a wheel control is focused, the arrow keys move between memories; Home and End select the first and last. Hold **Hold to remember** for about 0.85 seconds, or use the equivalent **Or tap to reveal** button. **Return to the moment** closes the revealed photograph. Gather also has a second photograph to turn over.
+Pull a book upward or click/tap it to open. The spines use short titles—El agua, La mesa, La memoria, La música, and El eco—while the covers and open reader show each book’s full title. On desktop, hovering over a book or focusing it with the keyboard reveals its cover. On narrow screens, scroll the shelf sideways to reach all five books.
 
-**Sound** enables the original recording. In free exploration, the selected scene's audio excerpt loops. **Let the sound lead** starts the complete 65-second journey and changes scenes at its chapter boundaries. Choosing a scene or beginning a reveal returns control to the visitor. Sound and video have separate controls; **Stillness** stops video and ambient movement and respects the device's reduced-motion preference.
+Inside a book, swipe across the paper, drag the lower-right page corner, or use **Previous page** and **Next page**. The left and right arrow keys also turn pages. **Turn the photograph over** reveals a written note; video pages have the equivalent **Read the note behind this scene** control. **Return to the shelf** or Escape closes the book. **Open the next book** continues to the next volume.
 
-**Mexico City, now** opens weather details, the model-valid time in Mexico City, attribution, and a refresh button. **?** opens the concept, instructions, and credits.
+Videos have native playback controls and begin paused. The video exports are silent; **Listen to this memory** separately plays a looping section of the original soundscape. Changing pages or books, closing a book, or leaving the browser tab pauses media. The sound indicator responds to the recording’s energy.
+
+Visited books gain a ribbon bookmark. The last page of each book and the opened-book count are saved in this browser’s local storage. **Stillness** removes animation, stops the sound indicator’s movement, and pauses a currently playing video. It starts enabled when the device requests reduced motion. Media can still be played deliberately.
+
+**Mexico City, now** opens the weather source, model-valid time, and refresh control. **About the archive** explains the concept, gestures, keyboard controls, and credits.
 
 ## Assignment requirements
 
 | Requirement | Implementation |
 | --- | --- |
-| 4–6 distinct states | Six scene objects: Drift, Look, Gather, Remember, Listen, Resound. Each changes the video, text, accent colour, photograph reveal, and audio excerpt. |
-| At least 3 dynamic behaviours | Scene selection updates the experience; holding progressively reveals a photograph; audio energy changes the ring; the sound journey advances scenes; pointer movement shifts the frame and light; weather changes the ambient particles; visited fragments update progress. |
-| At least 2 unconventional navigation or reveal mechanisms | A draggable flower navigates a circular memory wheel; holding a moment reveals a memory within it. Click/tap and keyboard alternatives reach the same content. |
-| At least 2 animations or transitions | The `memory-bloom` scene transition, the `appear` text transition, and the photograph's opacity/scale reveal. |
-| Responsive layout | Desktop uses a text-and-wheel composition. Narrower screens stack the story and wheel, resize controls, and allow normal page scrolling. |
+| 4–6 distinct states | Six primary states: the shelf and five memory books. The books contain 12 internal pages. Each volume changes the media, captions, colour, and soundscape excerpt. |
+| At least 3 dynamic behaviours | Page selection replaces media and text; photo flipping reveals a note; bookmarks and opened-book progress persist locally; measured audio energy moves the sound indicator; weather changes the room’s light. |
+| At least 2 unconventional navigation or reveal mechanisms | Pulling a book upward opens it; swiping the paper or dragging a page corner turns pages; flipping a photograph exposes a note on its reverse. Tap and keyboard controls reach the same content. |
+| At least 2 animations or transitions | Book cover reveal and lift; opening-book transition; directional page-turn transition; three-dimensional photograph flip. |
+| Responsive layout | Desktop shows a centred shelf and two-page spread. Narrow screens use a horizontally scrollable shelf and a stacked album with normal vertical scrolling. |
 
-## Six states and media
+## The five books
 
-| State | Main recording | Revealed photograph | Audio chapter |
+| Book | Contents | Pages | Soundscape excerpt |
 | --- | --- | --- | --- |
-| Drift / Agua | Ducks and the yellow boat bow | Sunrise through an airplane window | 0:00–0:08.9 |
-| Look / Reflejos | Trees and boats on the canal | Canal still | 0:08.9–0:20.6 |
-| Gather / Encuentro | Fountain and people in a leafy plaza | Meal, then tacos | 0:20.6–0:34 |
-| Remember / Memoria | Light in a garden courtyard | Ofrenda | 0:34–0:44.7 |
-| Listen / Ritmo | Marimba musicians | Marimba still | 0:44.7–0:57.3 |
-| Resound / Eco | Lucha libre crowd and action | Wrestling ring | 0:57.3–1:05 |
+| Donde el agua va despacio / Where the water slows down | Airplane arrival, ducks beside the boat, canal reflections | 3 | 0:00–0:20.6 |
+| Un lugar en la mesa / A place at the table | Meal, tacos, a leafy plaza | 3 | 0:20.6–0:34 |
+| Lo que se queda / What stays with us | Ofrenda, garden courtyard | 2 | 0:34–0:44.7 |
+| La ciudad tiene ritmo / The city has a rhythm | Marimba video and still | 2 | 0:44.7–0:57.3 |
+| El eco de la ciudad / The city’s echo | Lucha libre video and ring photograph | 2 | 0:57.3–1:05 |
 
-The photos are associations from the wider trip, rather than a claim that each photograph was taken at the same place or time as its background recording.
+These are thematic associations from the trip. They do not imply that every photograph and its book’s sound were recorded in the same place or at the same time. Captions avoid unverified neighbourhood names.
 
-## Visual language and Figma documentation
+## Visual language
 
-The ofrenda photograph informs the Día de Muertos palette: cempasúchil orange, magenta, violet, and candlelight cream. Scene accents vary within this language. The wheel, flower control, soft particles, and arched media frame give the interface recurring motifs. Georgia provides expressive headings; Arial/Helvetica keeps instructions readable. These local system fonts require no download.
+The neutral grey background, centred italic heading, compact monospaced labels, and upright books follow the reference’s visual language. Cormorant Garamond supplies the expressive titles, Karla the reading text, and Space Mono the labels and controls. The fonts are self-hosted; their original SIL Open Font License texts and source links are included in [assets/fonts](assets/fonts/README.md).
 
-The Figma notebook documents key compositions, interaction ideas, and visual decisions for later presentation work. Its media regions are labelled placeholders because image upload was blocked by a tool permission; they are not screenshots of the completed website. Figma also uses substituted available fonts. The running website and its captured screenshots are the reference for final media, typography, and behaviour.
+Book covers use green, terracotta, plum, ochre, and blue. The ofrenda, warm paper, flower motifs, and plum/ochre accents carry forward the trip’s Día de los Muertos imagery. Book shadows, page edges, a binding, photograph borders, and handwritten-style notes make the interaction feel tactile. Photographs and videos use `object-fit: contain` inside the open album so portrait media remains fully visible.
+
+The Figma notebook now includes two editable boards for this album: the [memory shelf](https://www.figma.com/design/WEFb2UZdtrbE8Ddg9n88Ty?node-id=6-80) and the [open album and interactions](https://www.figma.com/design/WEFb2UZdtrbE8Ddg9n88Ty?node-id=7-95). They use the same font families as the website: Cormorant Garamond, Karla, and Space Mono. Photo regions remain labelled placeholders; use the running album and current screenshots to show the actual trip media. Earlier circular-interface boards are labelled as the previous concept.
 
 ## Implementation
 
-The project uses plain HTML, CSS, and JavaScript modules, without a framework or build step. Navigation converges on `setScene()` in `app.js`. The `scenes` array separates content from interaction logic. HTML5 audio and muted video supply the trip media; a Web Audio analyser measures the recording's time-domain signal. Smoothed RMS energy passes into CSS through `--energy`.
+Plain HTML, CSS, and JavaScript modules require no framework or build step. `albums.js` defines the five books and their pages. In `app.js`, `state.book` identifies the open book (`-1` means the shelf), while `state.page`, `state.flipped`, and `state.still` describe the current interaction. `openBook()`, `turnPage()`, and `renderPage()` provide shared paths for pointer, button, keyboard, and URL navigation.
 
-The hold gesture uses elapsed time and `requestAnimationFrame()`. The weather module fetches Open-Meteo data for a fixed Mexico City location, validates the result, and applies a timeout. Failure produces an honest unavailable state. Canvas draws the decorative atmosphere, while CSS handles scene and reveal transitions.
+Pointer events implement the upward book pull and horizontal page swipe. CSS handles the cover reveal, book opening, page-turn illusion, and photograph flip. `localStorage` saves validated page bookmarks and visited book IDs; unavailable storage falls back to the current visit without blocking the album.
+
+HTML5 video and audio provide separate media controls. A Web Audio analyser measures the soundscape’s time-domain signal and passes RMS energy to CSS through `--energy`. The weather module fetches fixed Mexico City coordinates, validates the data, and applies an eight-second timeout. Success changes weather attributes and the light colour; failure restores neutral lighting and a clear unavailable message.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Page structure, media, controls, and information dialogs. |
-| `styles.css` | Layout, colour, typography, transitions, responsive rules, and Stillness styles. |
-| `app.js` | Scene state, navigation, reveal gestures, media playback, audio analysis, weather display, and canvas rendering. |
-| `scenes.js` | Six scene definitions, assets, captions, accents, and soundscape chapter boundaries. |
+| `index.html` | Shelf structure, album reader, media controls, and information dialogs. |
+| `styles.css` | Layout, book and paper appearance, animation, responsive rules, and Stillness styles. |
+| `app.js` | Shelf creation, book/page state, gestures, photograph flipping, bookmarks, media, and weather presentation. |
+| `albums.js` | Five books with page media, captions, notes, cover colours, and soundscape intervals. |
 | `weather.js` | Open-Meteo endpoint, condition mapping, validation, timeout, and error handling. |
-| `assets/de-vuelta-soundscape.mp3` | Edited 65-second stereo soundscape. |
-| `assets/*.mp4` | Browser-ready H.264 videos without duplicate audio. |
-| `assets/*.jpg` | Photographs and video posters. |
-| `assets/manifest.json` | Retained source map from the earlier version; this interface uses `scenes.js`. |
+| `assets/de-vuelta-soundscape.mp3` | Original edited 65-second stereo soundscape. |
+| `assets/*.mp4` | Browser-ready H.264 video exports without duplicate audio. |
+| `assets/*.jpg` | Personal photographs, video stills, and posters. |
+| `assets/fonts/` | Four WOFF2 files, font stylesheet, three licences, and source notes. |
+| `assets/manifest.json` | Retained source map from the first assignment; this version uses `albums.js`. |
 | `assets/README.md` | Media credit and usage note. |
-| `CODE-GUIDE.md` | Preparation outline and practice questions for the individual code walkthrough. |
+| `CODE-GUIDE.md` | Preparation for the individual code walkthrough. |
 
-All runtime code and required media are included. The original MOV/HEIC files are not needed for playback. Location and camera metadata were removed from the exported media.
+All runtime code, fonts, and required media are included. The original MOV/HEIC files are not needed for playback. Location and camera metadata were removed from the exported media.
 
 ## Run and publish
 
@@ -84,17 +92,19 @@ python3 -m http.server 8000
 
 Visit [localhost:8000](http://localhost:8000/). Serve the folder over HTTP; opening `index.html` directly with a `file://` URL can block JavaScript module imports. Python is an example local server, not a website dependency.
 
-GitHub Pages publishes the `main` branch from the repository root. The earlier assignment's progress commit was named **Class Progress**. Keep the HTML, CSS, JavaScript, and `assets` folder together when uploading or zipping the project. A project ZIP does not need the `.git` directory.
+GitHub Pages publishes the `main` branch from the repository root. The earlier assignment’s progress commit was named **Class Progress**. Keep the HTML, CSS, JavaScript, and complete `assets` folder together when uploading or zipping the project. A project ZIP does not need the `.git` directory.
 
 ## Limitations
 
-- Weather requires an internet connection. It is fetched on page load and manual refresh, not continuously polled. The interface shows the estimate's time; it does not claim this weather was recorded during the trip.
-- Weather uses fixed city-centre coordinates. Visitor location is never requested. There is no backend, account system, analytics, or saved browsing history. The visited count resets on reload; the URL hash can open a particular scene.
-- Audio analysis depends on browser support for Web Audio. Sound requires an explicit action, and browser media policies can affect playback. Images and scene controls remain available without sound.
-- Free exploration repeats the selected soundscape excerpt. The sound-led journey plays the complete composition. Videos loop independently within a scene; they are not synchronized frame-for-frame to the edited audio.
-- JavaScript is needed for the six-state experience. A basic audio player remains in the no-JavaScript fallback. These documents do not replace the student's preparation for explaining the code.
+- Weather needs an internet connection and is fetched on page load or manual refresh. It represents current modelled city-centre conditions, not weather during the recorded trip. The album stays usable if the API fails.
+- No visitor location is requested. Bookmarks are stored only in this browser, do not sync across devices, and can be cleared with the browser’s site-data controls. There is no backend, account system, or analytics.
+- Sound requires an explicit action. The videos are silent and play independently from the looping soundscape excerpt; they are not synchronized frame-for-frame. The full 65-second MP3 is included and can be opened directly.
+- Stillness disables decorative motion. Visitors can still choose to play video and audio. CSS page turns suggest a paper gesture rather than simulating a physically deforming page.
+- JavaScript is needed for the album; the no-JavaScript fallback links to the soundscape. Buttons and keyboard alternatives provide access without gesture precision.
+- The presentation deck and recorded presentation are separate deliverables. This documentation and code guide support preparation; they do not replace the student’s own understanding of the implementation.
 
 ## Original soundscape source map
+
 
 The mix uses six original trip recordings with 1.1-second equal-power crossfades, gentle rumble removal, balanced levels, and a fade in and out. No stock music or synthesized sound was added.
 
@@ -113,9 +123,12 @@ Photographs come from IMG_8848.HEIC (arrival), IMG_8866.HEIC (meal), and IMG_888
 
 ## Credits and references
 
-Personal trip photographs and recordings: **Sofia Carrillo**. Concept development, media editing, implementation, design documentation, and technical checks were developed with AI assistance. The source recordings include the live marimba performance and ambient crowd audio; no separate commercial music track was added. Personal media is not offered under an open-source licence.
+Personal trip photographs and recordings: **Sofia Carrillo**. Concept development, reflective caption writing, media editing, implementation, design documentation, and technical checks were developed with AI assistance. The recordings include live marimba performance and ambient crowd audio; no separate commercial music track was added. Personal media is not offered under an open-source licence.
 
-- [Open-Meteo](https://open-meteo.com/) supplies current modelled weather; see the [Forecast API documentation](https://open-meteo.com/en/docs). Weather attribution is also visible in the website.
-- Open-Meteo data are provided under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The interface rounds temperature and wind for display and maps weather codes into decorative clear, cloud, or rain moods.
-- [MDN: `AnalyserNode.getByteTimeDomainData()`](https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode/getByteTimeDomainData) documents the audio samples used for the responsive ring.
-- [MDN: `requestAnimationFrame()`](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame) documents the timing mechanism used for holding and animation.
+- [Virtual Library](https://www.virtual-library.app/) — visual reference for the shelf, typographic hierarchy, and book presentation. Its library content and branding are not used in this personal archive.
+- [Cormorant Garamond licence](https://github.com/google/fonts/blob/main/ofl/cormorantgaramond/OFL.txt), [Space Mono licence](https://github.com/google/fonts/blob/main/ofl/spacemono/OFL.txt), and [Karla licence](https://github.com/google/fonts/blob/main/ofl/karla/OFL.txt) — each family uses SIL Open Font License 1.1; original notices are bundled with the fonts.
+- [Open-Meteo](https://open-meteo.com/) and its [Forecast API documentation](https://open-meteo.com/en/docs) — current modelled weather, provided under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The interface rounds temperature and wind and maps weather codes into decorative lighting moods. Attribution is visible in the website.
+- [MDN: Pointer events](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events) — pointer input shared by mouse, touch, and pen.
+- [MDN: `localStorage`](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage) — browser-local bookmark persistence.
+- [MDN: `<video>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video) — native video playback controls.
+- [MDN: `AnalyserNode.getByteTimeDomainData()`](https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode/getByteTimeDomainData) — waveform samples used by the sound indicator.
