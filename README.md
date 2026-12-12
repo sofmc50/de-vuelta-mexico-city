@@ -29,7 +29,7 @@ Visited books gain a ribbon bookmark. The last page of each book and the opened-
 
 | Requirement | Implementation |
 | --- | --- |
-| 4–6 distinct states | Six primary states: the shelf and five memory books. The books contain 12 internal pages. Each volume changes the media, captions, colour, and soundscape excerpt. |
+| 4–6 distinct states | Six primary states: the shelf and five memory books. The books contain 21 internal pages, including an 11-photo food album. Each volume changes the media, captions, colour, and soundscape excerpt. |
 | At least 3 dynamic behaviours | Page selection replaces media and text; photo flipping reveals a note; bookmarks and opened-book progress persist locally; measured audio energy moves the sound indicator; weather changes the room’s light. |
 | At least 2 unconventional navigation or reveal mechanisms | Pulling a book upward opens it; swiping the paper or dragging a page corner turns pages; flipping a photograph exposes a note on its reverse. Tap and keyboard controls reach the same content. |
 | At least 2 animations or transitions | Book cover reveal and lift; opening-book transition; directional page-turn transition; three-dimensional photograph flip. |
@@ -40,8 +40,8 @@ Visited books gain a ribbon bookmark. The last page of each book and the opened-
 | Book | Contents | Pages | Soundscape excerpt |
 | --- | --- | --- | --- |
 | Donde el agua va despacio / Where the water slows down | Airplane arrival, ducks beside the boat, canal reflections | 3 | 0:00–0:20.6 |
-| Un lugar en la mesa / A place at the table | Meal, tacos, a leafy plaza | 3 | 0:20.6–0:34 |
-| Lo que se queda / What stays with us | Ofrenda, garden courtyard | 2 | 0:34–0:44.7 |
+| Sabores de México / A food photo album | Breakfast, fruit, seafood, tacos, dinner, and dessert | 11 | 0:20.6–0:34 |
+| Lo que se queda / What stays with us | Ofrenda, garden courtyard, leafy plaza | 3 | 0:34–0:44.7 |
 | La ciudad tiene ritmo / The city has a rhythm | Marimba video and still | 2 | 0:44.7–0:57.3 |
 | El eco de la ciudad / The city’s echo | Lucha libre video and ring photograph | 2 | 0:57.3–1:05 |
 
@@ -119,7 +119,7 @@ The mix uses six original trip recordings with 1.1-second equal-power crossfades
 
 Chapters overlap during crossfades. The complete mix is 65 seconds before MP3 encoder padding; export is 192 kbps MP3, 48 kHz stereo, approximately −18.2 LUFS integrated and −1.7 dBTP.
 
-Photographs come from IMG_8848.HEIC (arrival), IMG_8866.HEIC (meal), and IMG_8886.HEIC (ofrenda). Additional stills come from IMG_8844.MOV (tacos) and IMG_8977.MOV (wrestling ring).
+Photographs come from IMG_8848.HEIC (arrival), IMG_8866.HEIC (meal), and IMG_8886.HEIC (ofrenda). The expanded food album also uses IMG_8828, IMG_8947, IMG_8950, IMG_8953, IMG_8954, IMG_8956, IMG_8959, IMG_8881, and IMG_8857.HEIC. IMG_8866 2.HEIC is a pixel-identical copy of the existing meal photograph and is represented once. Export mappings are in assets/README.md. Additional stills come from IMG_8844.MOV (tacos) and IMG_8977.MOV (wrestling ring).
 
 ## Credits and references
 

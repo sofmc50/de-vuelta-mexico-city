@@ -1,4 +1,4 @@
-import { albums } from './albums.js?v=album-1';
+import { albums } from './albums.js?v=food-1';
 import { fetchCityWeather, CITY_TIME_ZONE } from './weather.js?v=album-1';
 
 const $ = (id) => document.getElementById(id);
