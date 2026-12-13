@@ -1,6 +1,6 @@
 # De vuelta — A shelf of memories
 
-An interactive photo album about Sofia Carrillo’s recent trip home to Mexico City, developed for **The interface is the message**. Five books hold photographs, moving pictures, and sounds from the trip. The project reuses the original **Design with Sound & Vision** media and 65-second soundscape.
+An interactive photo album about Sofia Carrillo’s recent trip home to Mexico City, developed for **The interface is the message**. Two stacked shelves lead into five collections of photographs, moving pictures, and sounds. The project reuses the original **Design with Sound & Vision** media and 65-second soundscape.
 
 - [Live website](https://sofmc50.github.io/de-vuelta-mexico-city/)
 - [GitHub repository](https://github.com/sofmc50/de-vuelta-mexico-city)
@@ -15,13 +15,13 @@ The shelf’s layout and typography take inspiration from [Virtual Library](http
 
 ## Explore
 
-Pull a book upward or click/tap it to open. The spines use short titles—El agua, La mesa, La memoria, La música, and El eco—while the covers and open reader show each book’s full title. On desktop, hovering over a book or focusing it with the keyboard reveals its cover. On narrow screens, scroll the shelf sideways to reach all five books.
+Pull a book upward or click/tap it to open. The upper shelf holds four trip collections: El agua, La memoria, La música, and El eco. The lower shelf is dedicated to food: eleven slim books each open a particular photograph in the shared **Sabores de México** album. On desktop, hovering over a book or focusing it with the keyboard reveals its cover. On narrow screens, scroll each shelf sideways to reach its books.
 
-Inside a book, swipe across the paper, drag the lower-right page corner, or use **Previous page** and **Next page**. The left and right arrow keys also turn pages. **Turn the photograph over** reveals a written note; video pages have the equivalent **Read the note behind this scene** control. **Return to the shelf** or Escape closes the book. **Open the next book** continues to the next volume.
+Inside a book, swipe across the paper, drag the lower-right page corner, or use **Previous page** and **Next page**. The left and right arrow keys also turn pages. **Turn the photograph over** reveals a written note; video pages have the equivalent **Read the note behind this scene** control. **Return to the shelf** or Escape closes the book and restores focus to the button that opened it. The reader also offers navigation to the next collection.
 
 Videos have native playback controls and begin paused. The video exports are silent; **Listen to this memory** separately plays a looping section of the original soundscape. Changing pages or books, closing a book, or leaving the browser tab pauses media. The sound indicator responds to the recording’s energy.
 
-Visited books gain a ribbon bookmark. The last page of each book and the opened-book count are saved in this browser’s local storage. **Stillness** removes animation, stops the sound indicator’s movement, and pauses a currently playing video. It starts enabled when the device requests reduced motion. Media can still be played deliberately.
+Upper-shelf books gain a ribbon when their collection has been visited. On the food shelf, a single ribbon marks the last food page read. The last page of each collection and the opened-collection count are saved in this browser’s local storage. Choosing a food book always opens its pictured page; upper-shelf books resume their saved page. **Stillness** removes animation, stops the sound indicator’s movement, and pauses a currently playing video. It starts enabled when the device requests reduced motion. Media can still be played deliberately.
 
 **Mexico City, now** opens the weather source, model-valid time, and refresh control. **About the archive** explains the concept, gestures, keyboard controls, and credits.
 
@@ -29,15 +29,15 @@ Visited books gain a ribbon bookmark. The last page of each book and the opened-
 
 | Requirement | Implementation |
 | --- | --- |
-| 4–6 distinct states | Six primary states: the shelf and five memory books. The books contain 21 internal pages, including an 11-photo food album. Each volume changes the media, captions, colour, and soundscape excerpt. |
-| At least 3 dynamic behaviours | Page selection replaces media and text; photo flipping reveals a note; bookmarks and opened-book progress persist locally; measured audio energy moves the sound indicator; weather changes the room’s light. |
+| 4–6 distinct states | Six primary states: one view containing both shelves and five underlying collections. There are 21 internal pages, including an 11-photo food album. The lower shelf provides direct entry to those food pages. Each collection changes the media, captions, colour, and soundscape excerpt. |
+| At least 3 dynamic behaviours | Page selection replaces media and text; photo flipping reveals a note; bookmarks and opened-collection progress persist locally; measured audio energy moves the sound indicator; weather changes the room’s light. |
 | At least 2 unconventional navigation or reveal mechanisms | Pulling a book upward opens it; swiping the paper or dragging a page corner turns pages; flipping a photograph exposes a note on its reverse. Tap and keyboard controls reach the same content. |
 | At least 2 animations or transitions | Book cover reveal and lift; opening-book transition; directional page-turn transition; three-dimensional photograph flip. |
-| Responsive layout | Desktop shows a centred shelf and two-page spread. Narrow screens use a horizontally scrollable shelf and a stacked album with normal vertical scrolling. |
+| Responsive layout | Desktop shows two stacked shelves and a two-page spread. Narrow screens let each shelf scroll horizontally and stack the album pages with normal vertical scrolling. |
 
-## The five books
+## The five collections
 
-| Book | Contents | Pages | Soundscape excerpt |
+| Collection | Contents | Pages | Soundscape excerpt |
 | --- | --- | --- | --- |
 | Donde el agua va despacio / Where the water slows down | Airplane arrival, ducks beside the boat, canal reflections | 3 | 0:00–0:20.6 |
 | Sabores de México / A food photo album | Breakfast, fruit, seafood, tacos, dinner, and dessert | 11 | 0:20.6–0:34 |
@@ -53,13 +53,13 @@ The neutral grey background, centred italic heading, compact monospaced labels, 
 
 Book covers use green, terracotta, plum, ochre, and blue. The ofrenda, warm paper, flower motifs, and plum/ochre accents carry forward the trip’s Día de los Muertos imagery. Book shadows, page edges, a binding, photograph borders, and handwritten-style notes make the interaction feel tactile. Photographs and videos use `object-fit: contain` inside the open album so portrait media remains fully visible.
 
-The Figma notebook now includes two editable boards for this album: the [memory shelf](https://www.figma.com/design/WEFb2UZdtrbE8Ddg9n88Ty?node-id=6-80) and the [open album and interactions](https://www.figma.com/design/WEFb2UZdtrbE8Ddg9n88Ty?node-id=7-95). They use the same font families as the website: Cormorant Garamond, Karla, and Space Mono. Photo regions remain labelled placeholders; use the running album and current screenshots to show the actual trip media. Earlier circular-interface boards are labelled as the previous concept.
+The Figma notebook contains the [previous single-shelf arrangement](https://www.figma.com/design/WEFb2UZdtrbE8Ddg9n88Ty?node-id=6-80) and the [open album and interactions](https://www.figma.com/design/WEFb2UZdtrbE8Ddg9n88Ty?node-id=7-95). These editable boards document the typography and reader design; they have not been updated to show the two-shelf layout. Photo regions remain labelled placeholders. Use the running website and current screenshots to show the latest arrangement and actual trip media. Earlier circular-interface boards are labelled as the previous concept.
 
 ## Implementation
 
-Plain HTML, CSS, and JavaScript modules require no framework or build step. `albums.js` defines the five books and their pages. In `app.js`, `state.book` identifies the open book (`-1` means the shelf), while `state.page`, `state.flipped`, and `state.still` describe the current interaction. `openBook()`, `turnPage()`, and `renderPage()` provide shared paths for pointer, button, keyboard, and URL navigation.
+Plain HTML, CSS, and JavaScript modules require no framework or build step. `albums.js` defines five collections and their 21 pages. In `app.js`, `state.book` identifies the open collection (`-1` means the shelf view), while `state.page`, `state.flipped`, and `state.still` describe the current interaction. Fifteen shelf buttons use `data-book` and optional `data-page` values to select those five collections. The eleven food buttons target specific pages in `mesa`; they do not duplicate its media or add eleven separate primary states. `openBook()`, `turnPage()`, and `renderPage()` provide shared paths for pointer, button, keyboard, and URL navigation.
 
-Pointer events implement the upward book pull and horizontal page swipe. CSS handles the cover reveal, book opening, page-turn illusion, and photograph flip. `localStorage` saves validated page bookmarks and visited book IDs; unavailable storage falls back to the current visit without blocking the album.
+Pointer events implement the upward book pull and horizontal page swipe. Click and pull handlers pass the selected collection, any explicit food page, and the exact triggering button to `openBook()`, so closing restores focus correctly. Existing links such as `#mesa/4` still open the same food page. CSS handles the cover reveal, book opening, page-turn illusion, and photograph flip. `localStorage` saves validated page bookmarks and visited collection IDs; unavailable storage falls back to the current visit without blocking the album.
 
 HTML5 video and audio provide separate media controls. A Web Audio analyser measures the soundscape’s time-domain signal and passes RMS energy to CSS through `--energy`. The weather module fetches fixed Mexico City coordinates, validates the data, and applies an eight-second timeout. Success changes weather attributes and the light colour; failure restores neutral lighting and a clear unavailable message.
 
@@ -67,10 +67,10 @@ HTML5 video and audio provide separate media controls. A Web Audio analyser meas
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Shelf structure, album reader, media controls, and information dialogs. |
+| `index.html` | Two-shelf structure, album reader, media controls, and information dialogs. |
 | `styles.css` | Layout, book and paper appearance, animation, responsive rules, and Stillness styles. |
 | `app.js` | Shelf creation, book/page state, gestures, photograph flipping, bookmarks, media, and weather presentation. |
-| `albums.js` | Five books with page media, captions, notes, cover colours, and soundscape intervals. |
+| `albums.js` | Five collections with page media, captions, notes, cover colours, and soundscape intervals. |
 | `weather.js` | Open-Meteo endpoint, condition mapping, validation, timeout, and error handling. |
 | `assets/de-vuelta-soundscape.mp3` | Original edited 65-second stereo soundscape. |
 | `assets/*.mp4` | Browser-ready H.264 video exports without duplicate audio. |

@@ -201,3 +201,29 @@ dialog::backdrop { background: #e2e3dcdb; backdrop-filter: blur(9px); }
   .photo-back p { font-size: 20px; line-height: 1.35; }
   .reader-toolbar { position: sticky; top: -10px; z-index: 10; background: #e2e3dc; padding-top: 8px; }
 }
+
+/* The upper shelf groups the city; the lower shelf opens individual food pages. */
+.shelf-caption h2 { margin: 0; color: var(--ink); font: inherit; }
+.food-shelf { margin-top: 54px; }
+.food-bookshelf { min-width: max-content; height: 260px; gap: 10px; }
+.food-book { flex-basis: 62px; height: calc(var(--height) * 1px); }
+.food-book .book-spine { padding: 15px 8px 12px; }
+.food-book .spine-title { font-size: 21px; height: 150px; }
+.food-book .spine-flower { font-size: 22px; }
+.food-book .spine-bottom { font-size: 9px; letter-spacing: .12em; padding-top: 8px; }
+.food-book .book-cover { padding: 15px; gap: 9px; }
+.food-book .cover-title { font-size: 23px; min-width: 145px; }
+.food-book .cover-image { width: 125px; }
+.food-book .cover-author { font-size: 9px; letter-spacing: .04em; }
+.food-book .bookmark { right: 8px; width: 10px; height: 26px; }
+@media (hover: hover) and (min-width: 760px) {
+  .food-book:hover, .food-book:focus-visible { flex-basis: 185px; }
+}
+@media (max-width: 760px) {
+  .city-shelf .bookshelf { min-width: 480px; }
+  .shelf-caption { align-items: baseline; justify-content: space-between; font-size: 10px; line-height: 1.6; }
+  .shelf-caption span:last-child { margin: 0; text-align: right; max-width: 150px; }
+  .food-shelf { margin-top: 42px; }
+  .food-bookshelf { min-width: max-content; height: 260px; gap: 10px; }
+  .food-book { flex-basis: 70px; height: calc(var(--height) * 1px); }
+}

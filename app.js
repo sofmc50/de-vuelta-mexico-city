@@ -28,43 +28,70 @@ function saveBookmarks() {
 }
 function announce(text) { (dialog.open ? $('reader-announcement') : $('announcement')).textContent = text; }
 function updateProgress() {
-  $('visited-count').textContent = `${state.visited.size} of ${albums.length} books opened`;
-  document.querySelectorAll('.book').forEach((button, index) => {
-    const visited = state.visited.has(albums[index].id);
-    button.classList.toggle('visited', visited);
-    button.setAttribute('aria-label', `Open ${albums[index].title.replace('\n', ' ')}${visited ? ', bookmarked' : ''}`);
+  $('visited-count').textContent = `${state.visited.size} of ${albums.length} collections opened`;
+  document.querySelectorAll('.book').forEach((button) => {
+    const album = albums.find(item => item.id === button.dataset.book);
+    const isFoodMemory = button.dataset.page !== undefined;
+    const page = Number(button.dataset.page);
+    const bookmarked = isFoodMemory
+      ? state.visited.has(album.id) && state.bookmarks[album.id] === page
+      : state.visited.has(album.id);
+    button.classList.toggle('visited', bookmarked);
+    const label = isFoodMemory
+      ? `${album.pages[page].label}, food memory ${page + 1} of ${album.pages.length}`
+      : album.title.replace('\n', ' ');
+    button.setAttribute('aria-label', `Open ${label}${bookmarked ? ', bookmarked' : ''}`);
   });
 }
 
+// Food spines are direct entry points into the existing La mesa page array.
+// Their short titles fit a smaller book; the reader retains each full caption.
+const foodSpines = [
+  ['Buenos días', '#b97843', 231], ['A la mesa', '#8b4938', 214],
+  ['Fruta fresca', '#8d605b', 239], ['Del mar', '#617663', 221],
+  ['La tostada', '#b28a42', 245], ['Los tacos', '#a75639', 225],
+  ['Verde', '#596f50', 234], ['Para dos', '#785059', 217],
+  ['La cena', '#835c43', 242], ['Algo dulce', '#a37a3d', 228],
+  ['Dos cucharas', '#a66463', 237]
+];
+function createShelfBook(album, index, page) {
+  const food = Number.isInteger(page);
+  const memory = food ? album.pages[page] : null;
+  const [short, color, height] = food ? foodSpines[page] : [album.short, album.color, album.height];
+  const button = document.createElement('button');
+  button.className = food ? 'book food-book' : 'book';
+  button.dataset.book = album.id;
+  if (food) button.dataset.page = page;
+  button.setAttribute('aria-haspopup', 'dialog');
+  for (const [name, value] of Object.entries({ '--book-color': color, '--book-ink': album.ink, '--height': height, '--tilt': food ? [-2, 1, 0, -1, 2][page % 5] : album.tilt })) button.style.setProperty(name, value);
+  const spine = document.createElement('span');
+  spine.className = 'book-spine';
+  spine.setAttribute('aria-hidden', 'true');
+  for (const [className, text] of [['spine-flower', '✳'], ['spine-title', short], ['spine-bottom', food ? 'MÉX' : 'CDMX']]) {
+    const span = document.createElement('span'); span.className = className; span.textContent = text; spine.append(span);
+  }
+  const cover = document.createElement('span'); cover.className = 'book-cover'; cover.setAttribute('aria-hidden', 'true');
+  const title = document.createElement('span'); title.className = 'cover-title'; title.textContent = food ? memory.label : album.title;
+  const image = document.createElement('img'); image.className = 'cover-image'; image.src = `assets/${food ? memory.file : album.cover}.jpg`; image.alt = ''; image.draggable = false;
+  const byline = document.createElement('span'); byline.className = 'cover-author'; byline.textContent = food ? 'Sabores de México' : 'Sofía Carrillo · México';
+  cover.append(title, image, byline);
+  const bookmark = document.createElement('span'); bookmark.className = 'bookmark'; bookmark.setAttribute('aria-hidden', 'true');
+  button.append(spine, cover, bookmark);
+  button.addEventListener('click', () => { if (performance.now() - pullEndedAt > 450) openBook(index, page, button); });
+  attachBookPull(button, index, page);
+  return button;
+}
 function buildShelf() {
   albums.forEach((album, index) => {
-    const button = document.createElement('button');
-    button.className = 'book';
-    button.dataset.book = album.id;
-    button.setAttribute('aria-haspopup', 'dialog');
-    for (const [name, value] of Object.entries({ '--book-color': album.color, '--book-ink': album.ink, '--height': album.height, '--tilt': album.tilt })) button.style.setProperty(name, value);
-    const spine = document.createElement('span');
-    spine.className = 'book-spine';
-    spine.setAttribute('aria-hidden', 'true');
-    for (const [className, text] of [['spine-flower', '✳'], ['spine-title', album.short], ['spine-bottom', 'CDMX']]) {
-      const span = document.createElement('span'); span.className = className; span.textContent = text; spine.append(span);
-    }
-    const cover = document.createElement('span'); cover.className = 'book-cover'; cover.setAttribute('aria-hidden', 'true');
-    const title = document.createElement('span'); title.className = 'cover-title'; title.textContent = album.title;
-    const image = document.createElement('img'); image.className = 'cover-image'; image.src = `assets/${album.cover}.jpg`; image.alt = ''; image.draggable = false;
-    const byline = document.createElement('span'); byline.className = 'cover-author'; byline.textContent = 'Sofía Carrillo · México';
-    cover.append(title, image, byline);
-    const bookmark = document.createElement('span'); bookmark.className = 'bookmark'; bookmark.setAttribute('aria-hidden', 'true');
-    button.append(spine, cover, bookmark);
-    button.addEventListener('click', () => { if (performance.now() - pullEndedAt > 450) openBook(index); });
-    attachBookPull(button, index);
-    $('bookshelf').append(button);
+    if (album.id === 'mesa') {
+      album.pages.forEach((_, page) => $('food-bookshelf').append(createShelfBook(album, index, page)));
+    } else $('bookshelf').append(createShelfBook(album, index));
   });
   updateProgress();
 }
 
 // A deliberate upward pull opens the book; tapping and Enter do the same thing.
-function attachBookPull(button, index) {
+function attachBookPull(button, index, page) {
   let start = null;
   button.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary || event.button !== 0) return;
@@ -81,7 +108,7 @@ function attachBookPull(button, index) {
     const shouldOpen = event.type === 'pointerup' && event.clientY - start.y < -45 && Math.abs(event.clientX - start.x) < 70;
     if (button.hasPointerCapture(start.id)) button.releasePointerCapture(start.id);
     start = null; button.style.removeProperty('--pull');
-    if (shouldOpen) { pullEndedAt = performance.now(); openBook(index); }
+    if (shouldOpen) { pullEndedAt = performance.now(); openBook(index, page, button); }
   };
   button.addEventListener('pointerup', finish);
   button.addEventListener('pointercancel', finish);
@@ -91,13 +118,13 @@ function setRoute() {
   const hash = state.book < 0 ? '#shelf' : `#${albums[state.book].id}/${state.page + 1}`;
   history.replaceState(null, '', hash);
 }
-function openBook(index, page) {
+function openBook(index, page, trigger) {
   if (!albums[index]) return;
   pauseMedia();
   state.book = index;
   const album = albums[index];
   state.page = Number.isInteger(page) ? Math.max(0, Math.min(page, album.pages.length - 1)) : (state.bookmarks[album.id] || 0);
-  lastFocusedBook = document.querySelector(`[data-book="${album.id}"]`);
+  lastFocusedBook = trigger || document.querySelector(`[data-book="${album.id}"][data-page="${state.page}"]`) || document.querySelector(`[data-book="${album.id}"]`);
   state.visited.add(album.id);
   if (!dialog.open) dialog.showModal();
   renderPage(); updateProgress(); setRoute();
@@ -109,6 +136,7 @@ function closeBook() {
   if (dialog.open) dialog.close();
   state.book = -1; setRoute();
   lastFocusedBook?.focus({ preventScroll: true });
+  lastFocusedBook?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 function renderPage(direction = '') {
   const album = albums[state.book];
@@ -144,9 +172,9 @@ function renderPage(direction = '') {
   $('next-page').disabled = state.page === album.pages.length - 1;
   $('page-corner').disabled = state.page === album.pages.length - 1;
   $('page-count').textContent = `${state.page + 1} / ${album.pages.length}`;
-  $('reader-progress').textContent = `${album.short} · Book ${state.book + 1} of ${albums.length}`;
-  $('next-book').textContent = state.book === albums.length - 1 ? 'Return to the first book' : 'Open the next book';
-  state.bookmarks[album.id] = state.page; saveBookmarks();
+  $('reader-progress').textContent = `${album.short} · Collection ${state.book + 1} of ${albums.length}`;
+  $('next-book').textContent = state.book === albums.length - 1 ? 'Return to the first collection' : 'Open the next collection';
+  state.bookmarks[album.id] = state.page; saveBookmarks(); updateProgress();
   $('open-album').classList.remove('turn-next', 'turn-previous');
   if (direction && !state.still) {
     void $('open-album').offsetWidth; // Restart the page-turn transition.

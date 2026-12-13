@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#e5e4de">
-  <meta name="description" content="A shelf of memories from Sofia Carrillo’s trip home to Mexico City. Open a book, turn a page, and return for a moment.">
+  <meta name="description" content="Two shelves of memories from Sofia Carrillo’s trip home to Mexico City. Open a book, turn a page, and return for a moment.">
   <title>De vuelta — A shelf of memories</title>
   <link rel="stylesheet" href="assets/fonts/fonts.css?v=album-1">
-  <link rel="stylesheet" href="styles.css?v=album-1">
+  <link rel="stylesheet" href="styles.css?v=shelves-1">
 </head>
 <body>
   <div class="window-light" aria-hidden="true"></div>
@@ -23,18 +23,23 @@
     <section class="introduction" aria-labelledby="page-title">
       <p class="eyebrow">A personal archive · Ciudad de México</p>
       <h1 id="page-title">Memories of México</h1>
-      <p class="volume-count">Five little books. One trip home.</p>
+      <p class="volume-count">Two shelves. One trip home.</p>
       <p class="invitation">A place I carry with me. Pick a book and stay a while.</p>
       <button class="weather-pill" id="weather-button" aria-haspopup="dialog"><span class="sun-symbol" aria-hidden="true">☼</span><span id="weather-summary">Connecting to Mexico City…</span></button>
     </section>
-    <section class="shelf-section" id="shelf" aria-label="Five memory books">
-      <div class="shelf-caption"><span>Collected on a trip home</span><span class="desktop-hint">Pull a book up, or tap to open</span><span class="mobile-hint">Swipe the shelf · Tap or pull a book</span></div>
-      <div class="shelf-scroll" id="shelf-scroll"><div class="bookshelf" id="bookshelf"></div></div>
+    <section class="shelf-section city-shelf" id="shelf" aria-labelledby="city-shelf-title">
+      <div class="shelf-caption"><h2 id="city-shelf-title">City memories</h2><span class="desktop-hint">Pull a book up, or tap to open</span><span class="mobile-hint">Swipe the shelf · Tap to open</span></div>
+      <div class="shelf-scroll"><div class="bookshelf" id="bookshelf"></div></div>
       <div class="shelf-edge" aria-hidden="true"></div>
-      <p class="shelf-help" id="shelf-help">Photographs, moving pictures, and sounds worth keeping.</p>
+    </section>
+    <section class="shelf-section food-shelf" id="food-shelf" aria-labelledby="food-shelf-title">
+      <div class="shelf-caption"><h2 id="food-shelf-title">Food memories</h2><span>Eleven photographs · A taste of home</span></div>
+      <div class="shelf-scroll"><div class="bookshelf food-bookshelf" id="food-bookshelf"></div></div>
+      <div class="shelf-edge" aria-hidden="true"></div>
+      <p class="shelf-help">From the first coffee to the last spoonful.</p>
     </section>
   </main>
-  <footer class="archive-footer"><span class="signature">Sofia Carrillo</span><span class="archive-seal">México, siempre.</span><span id="visited-count" class="eyebrow" aria-live="polite">0 of 5 books opened</span></footer>
+  <footer class="archive-footer"><span class="signature">Sofia Carrillo</span><span class="archive-seal">México, siempre.</span><span id="visited-count" class="eyebrow" aria-live="polite">0 of 5 collections opened</span></footer>
   <dialog id="album-dialog" aria-labelledby="album-title">
     <div class="reader-toolbar"><span id="album-category" class="eyebrow"></span><button id="close-album">Return to the shelf <span aria-hidden="true">×</span></button></div>
     <article class="open-album" id="open-album">
@@ -67,8 +72,8 @@
   </dialog>
   <dialog id="about-dialog" class="small-dialog" aria-labelledby="about-title">
     <button class="dialog-close" data-close="about-dialog" aria-label="Close about">×</button>
-    <p class="eyebrow">De vuelta · The interface is the message</p><h2 id="about-title">A shelf of memories.</h2>
-    <p>A personal archive of a recent trip home to Mexico City. Choosing a book, turning a page, and looking behind a photograph make remembering a physical gesture.</p>
+    <p class="eyebrow">De vuelta · The interface is the message</p><h2 id="about-title">Two shelves of memories.</h2>
+    <p>A personal archive of a recent trip home to Mexico City. The upper shelf holds city memories; each small book below opens a food photograph. Choosing a book, turning a page, and looking behind a photograph make remembering a physical gesture.</p>
     <p>Pull a book upward or tap it. Swipe across a page, turn its corner, or use the page buttons. Flip a photograph for a field note. Sound and video play only when you choose.</p>
     <p>Keyboard: Tab to a book and press Enter. Inside a book, use the left and right arrow keys to turn pages, and Escape to return. Stillness reduces animation. Bookmarks are saved only in this browser.</p>
     <p class="credit">Photographs, videos, and field recordings: Sofia Carrillo. Interface reference: <a href="https://www.virtual-library.app/" target="_blank" rel="noreferrer">Virtual Library</a>. Fonts: Cormorant Garamond, Space Mono, and Karla (SIL Open Font License). Design and code developed with AI assistance; see the repository for credits and the code study guide.</p>
@@ -77,6 +82,6 @@
   <audio id="soundscape" src="assets/de-vuelta-soundscape.mp3" preload="metadata"></audio>
   <p class="sr-only" id="announcement" role="status"></p>
   <noscript><p class="no-script">This album needs JavaScript to open its books. You can still <a href="assets/de-vuelta-soundscape.mp3">listen to the trip’s 65-second soundscape</a>.</p></noscript>
-  <script type="module" src="app.js?v=food-1"></script>
+  <script type="module" src="app.js?v=shelves-1"></script>
 </body>
 </html>
