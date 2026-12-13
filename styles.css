@@ -227,3 +227,10 @@ dialog::backdrop { background: #e2e3dcdb; backdrop-filter: blur(9px); }
   .food-bookshelf { min-width: max-content; height: 260px; gap: 10px; }
   .food-book { flex-basis: 70px; height: calc(var(--height) * 1px); }
 }
+
+/* Repeating patterns overflow on desktop as well as smaller screens. */
+.shelf-scroll { cursor: grab; overscroll-behavior-x: contain; touch-action: pan-x pan-y pinch-zoom; scroll-behavior: auto; }
+.shelf-scroll:focus-visible { outline: 2px solid #7b4d31; outline-offset: 5px; }
+.shelf-scroll .bookshelf { width: max-content; min-width: 100%; justify-content: flex-start; }
+.shelf-scroll.is-dragging, .shelf-scroll.is-dragging .book { cursor: grabbing; }
+.shelf-scroll.is-dragging .book { transition: none; pointer-events: none; }

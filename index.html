@@ -7,7 +7,7 @@
   <meta name="description" content="Two shelves of memories from Sofia Carrillo’s trip home to Mexico City. Open a book, turn a page, and return for a moment.">
   <title>De vuelta — A shelf of memories</title>
   <link rel="stylesheet" href="assets/fonts/fonts.css?v=album-1">
-  <link rel="stylesheet" href="styles.css?v=shelves-1">
+  <link rel="stylesheet" href="styles.css?v=scroll-1">
 </head>
 <body>
   <div class="window-light" aria-hidden="true"></div>
@@ -28,13 +28,13 @@
       <button class="weather-pill" id="weather-button" aria-haspopup="dialog"><span class="sun-symbol" aria-hidden="true">☼</span><span id="weather-summary">Connecting to Mexico City…</span></button>
     </section>
     <section class="shelf-section city-shelf" id="shelf" aria-labelledby="city-shelf-title">
-      <div class="shelf-caption"><h2 id="city-shelf-title">City memories</h2><span class="desktop-hint">Pull a book up, or tap to open</span><span class="mobile-hint">Swipe the shelf · Tap to open</span></div>
-      <div class="shelf-scroll"><div class="bookshelf" id="bookshelf"></div></div>
+      <div class="shelf-caption"><h2 id="city-shelf-title">City memories</h2><span class="desktop-hint">Swipe or drag sideways · Pull up to open</span><span class="mobile-hint">Swipe the shelf · Tap to open</span></div>
+      <div class="shelf-scroll" tabindex="0" role="group" aria-label="City memory shelf. Scroll left or right; use arrow keys when focused."><div class="bookshelf" id="bookshelf"></div></div>
       <div class="shelf-edge" aria-hidden="true"></div>
     </section>
     <section class="shelf-section food-shelf" id="food-shelf" aria-labelledby="food-shelf-title">
-      <div class="shelf-caption"><h2 id="food-shelf-title">Food memories</h2><span>Eleven photographs · A taste of home</span></div>
-      <div class="shelf-scroll"><div class="bookshelf food-bookshelf" id="food-bookshelf"></div></div>
+      <div class="shelf-caption"><h2 id="food-shelf-title">Food memories</h2><span>Eleven photographs · Swipe to explore</span></div>
+      <div class="shelf-scroll" tabindex="0" role="group" aria-label="Food memory shelf. Scroll left or right; use arrow keys when focused."><div class="bookshelf food-bookshelf" id="food-bookshelf"></div></div>
       <div class="shelf-edge" aria-hidden="true"></div>
       <p class="shelf-help">From the first coffee to the last spoonful.</p>
     </section>
@@ -74,14 +74,14 @@
     <button class="dialog-close" data-close="about-dialog" aria-label="Close about">×</button>
     <p class="eyebrow">De vuelta · The interface is the message</p><h2 id="about-title">Two shelves of memories.</h2>
     <p>A personal archive of a recent trip home to Mexico City. The upper shelf holds city memories; each small book below opens a food photograph. Choosing a book, turning a page, and looking behind a photograph make remembering a physical gesture.</p>
-    <p>Pull a book upward or tap it. Swipe across a page, turn its corner, or use the page buttons. Flip a photograph for a field note. Sound and video play only when you choose.</p>
-    <p>Keyboard: Tab to a book and press Enter. Inside a book, use the left and right arrow keys to turn pages, and Escape to return. Stillness reduces animation. Bookmarks are saved only in this browser.</p>
+    <p>Swipe or drag either shelf sideways; the book patterns repeat the same memories. Pull a book upward or tap it. Swipe across a page, turn its corner, or use the page buttons. Flip a photograph for a field note. Sound and video play only when you choose.</p>
+    <p>Keyboard: Tab to a shelf and use the left or right arrow keys to scroll; Home and End reach its edges. Tab to a book and press Enter. Inside a book, use the left and right arrow keys to turn pages, and Escape to return. Stillness reduces animation. Bookmarks are saved only in this browser.</p>
     <p class="credit">Photographs, videos, and field recordings: Sofia Carrillo. Interface reference: <a href="https://www.virtual-library.app/" target="_blank" rel="noreferrer">Virtual Library</a>. Fonts: Cormorant Garamond, Space Mono, and Karla (SIL Open Font License). Design and code developed with AI assistance; see the repository for credits and the code study guide.</p>
     <div class="about-links"><a href="https://github.com/sofmc50/de-vuelta-mexico-city" target="_blank" rel="noreferrer">View the repository</a><a href="https://github.com/sofmc50/de-vuelta-mexico-city/archive/refs/heads/main.zip">Download the project</a></div>
   </dialog>
   <audio id="soundscape" src="assets/de-vuelta-soundscape.mp3" preload="metadata"></audio>
   <p class="sr-only" id="announcement" role="status"></p>
   <noscript><p class="no-script">This album needs JavaScript to open its books. You can still <a href="assets/de-vuelta-soundscape.mp3">listen to the trip’s 65-second soundscape</a>.</p></noscript>
-  <script type="module" src="app.js?v=shelves-1"></script>
+  <script type="module" src="app.js?v=scroll-1"></script>
 </body>
 </html>

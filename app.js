@@ -10,7 +10,7 @@ const state = { book: -1, page: 0, flipped: false, still: reducedMotion.matches,
 let lastFocusedBook = null;
 let audioContext, analyser, audioData, audioFrame;
 let soundRequest = 0;
-let pullEndedAt = -1000;
+let gestureEndedAt = -1000;
 
 // Persistence is optional: blocked storage never prevents opening the album.
 function restoreBookmarks() {
@@ -54,13 +54,16 @@ const foodSpines = [
   ['La cena', '#835c43', 242], ['Algo dulce', '#a37a3d', 228],
   ['Dos cucharas', '#a66463', 237]
 ];
-function createShelfBook(album, index, page) {
+function createShelfBook(album, index, page, copy, canonical) {
   const food = Number.isInteger(page);
   const memory = food ? album.pages[page] : null;
   const [short, color, height] = food ? foodSpines[page] : [album.short, album.color, album.height];
   const button = document.createElement('button');
   button.className = food ? 'book food-book' : 'book';
   button.dataset.book = album.id;
+  button.dataset.copy = copy;
+  if (canonical) button.dataset.canonical = 'true';
+  else button.tabIndex = -1;
   if (food) button.dataset.page = page;
   button.setAttribute('aria-haspopup', 'dialog');
   for (const [name, value] of Object.entries({ '--book-color': color, '--book-ink': album.ink, '--height': height, '--tilt': food ? [-2, 1, 0, -1, 2][page % 5] : album.tilt })) button.style.setProperty(name, value);
@@ -77,41 +80,92 @@ function createShelfBook(album, index, page) {
   cover.append(title, image, byline);
   const bookmark = document.createElement('span'); bookmark.className = 'bookmark'; bookmark.setAttribute('aria-hidden', 'true');
   button.append(spine, cover, bookmark);
-  button.addEventListener('click', () => { if (performance.now() - pullEndedAt > 450) openBook(index, page, button); });
-  attachBookPull(button, index, page);
+  button.addEventListener('click', (event) => {
+    if (event.detail === 0 || performance.now() - gestureEndedAt > 250) openBook(index, page, button);
+  });
   return button;
 }
 function buildShelf() {
-  albums.forEach((album, index) => {
-    if (album.id === 'mesa') {
-      album.pages.forEach((_, page) => $('food-bookshelf').append(createShelfBook(album, index, page)));
-    } else $('bookshelf').append(createShelfBook(album, index));
+  const city = albums.map((album, index) => ({ album, index })).filter(item => item.album.id !== 'mesa');
+  const foodIndex = albums.findIndex(album => album.id === 'mesa');
+  // Repeated entry points reuse the same media, pages, and bookmark state.
+  for (let copy = 0; copy < 5; copy++) {
+    city.forEach(({ album, index }) => $('bookshelf').append(createShelfBook(album, index, undefined, copy, copy === 2)));
+  }
+  for (let copy = 0; copy < 3; copy++) {
+    albums[foodIndex].pages.forEach((_, page) => $('food-bookshelf').append(createShelfBook(albums[foodIndex], foodIndex, page, copy, copy === 1)));
+  }
+  document.querySelectorAll('.shelf-scroll').forEach((scroll) => {
+    const first = scroll.querySelector('.book');
+    const middle = scroll.querySelector('[data-canonical]');
+    scroll.scrollLeft = middle.offsetLeft - first.offsetLeft;
+    attachShelfGestures(scroll);
   });
   updateProgress();
 }
 
-// A deliberate upward pull opens the book; tapping and Enter do the same thing.
-function attachBookPull(button, index, page) {
-  let start = null;
-  button.addEventListener('pointerdown', (event) => {
-    if (!event.isPrimary || event.button !== 0) return;
-    start = { x: event.clientX, y: event.clientY, id: event.pointerId };
-    button.setPointerCapture(event.pointerId);
-  });
-  button.addEventListener('pointermove', (event) => {
-    if (!start) return;
-    const y = Math.min(0, Math.max(-75, event.clientY - start.y));
-    if (!state.still) button.style.setProperty('--pull', `${y}px`);
-  });
-  const finish = (event) => {
-    if (!start) return;
-    const shouldOpen = event.type === 'pointerup' && event.clientY - start.y < -45 && Math.abs(event.clientX - start.x) < 70;
-    if (button.hasPointerCapture(start.id)) button.releasePointerCapture(start.id);
-    start = null; button.style.removeProperty('--pull');
-    if (shouldOpen) { pullEndedAt = performance.now(); openBook(index, page, button); }
+// One gesture owns the pointer: sideways browses; an upward pull opens.
+// Touch horizontal scrolling stays native, including its momentum.
+function attachShelfGestures(scroll) {
+  let gesture = null;
+  const freezeWidths = () => {
+    const books = [...scroll.querySelectorAll('.book')];
+    const widths = books.map(book => getComputedStyle(book).flexBasis);
+    books.forEach((book, index) => { book.style.flexBasis = widths[index]; });
+    scroll.classList.add('is-dragging');
   };
-  button.addEventListener('pointerup', finish);
-  button.addEventListener('pointercancel', finish);
+  const finish = (event) => {
+    // Touch buttons have implicit capture; transferring it to the shelf is not an end.
+    if (event.type === 'lostpointercapture' && event.target !== scroll) return;
+    if (!gesture || gesture.id !== event.pointerId) return;
+    const current = gesture;
+    gesture = null;
+    const pulled = event.type === 'pointerup' && current.axis === 'y' && current.book && event.clientY - current.y < -45 && Math.abs(event.clientX - current.x) < 70;
+    if (current.axis) gestureEndedAt = performance.now();
+    current.book?.style.removeProperty('--pull');
+    scroll.classList.remove('is-dragging');
+    scroll.querySelectorAll('.book').forEach(book => book.style.removeProperty('flex-basis'));
+    if (scroll.hasPointerCapture(current.id)) scroll.releasePointerCapture(current.id);
+    if (pulled) {
+      const index = albums.findIndex(album => album.id === current.book.dataset.book);
+      const page = current.book.dataset.page === undefined ? undefined : Number(current.book.dataset.page);
+      openBook(index, page, current.book);
+    }
+  };
+  scroll.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    // A fresh press is intentional; suppress only the click from the old drag.
+    gestureEndedAt = -1000;
+    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, left: scroll.scrollLeft, axis: null, book: event.target.closest('.book') };
+  });
+  scroll.addEventListener('pointermove', (event) => {
+    if (!gesture || gesture.id !== event.pointerId) return;
+    const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
+    if (!gesture.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 8) {
+      if (Math.abs(dx) > Math.abs(dy) * 1.2) {
+        gesture.axis = 'x';
+        if (event.pointerType !== 'touch') { freezeWidths(); scroll.setPointerCapture(event.pointerId); }
+      } else if (gesture.book && Math.abs(dy) > Math.abs(dx) * 1.2) {
+        gesture.axis = 'y';
+        scroll.setPointerCapture(event.pointerId);
+      }
+    }
+    if (gesture.axis === 'x' && event.pointerType !== 'touch') {
+      event.preventDefault();
+      scroll.scrollLeft = gesture.left - dx;
+    } else if (gesture.axis === 'y' && !state.still) {
+      gesture.book.style.setProperty('--pull', `${Math.min(0, Math.max(-75, dy))}px`);
+    }
+  });
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) scroll.addEventListener(event, finish);
+  scroll.addEventListener('pointerleave', () => { if (gesture && !gesture.axis) gesture = null; });
+  scroll.addEventListener('dragstart', (event) => event.preventDefault());
+  scroll.addEventListener('keydown', (event) => {
+    if (event.target !== scroll || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const left = event.key === 'Home' ? 0 : event.key === 'End' ? scroll.scrollWidth : scroll.scrollLeft + scroll.clientWidth * .65 * (event.key === 'ArrowLeft' ? -1 : 1);
+    scroll.scrollTo({ left, behavior: state.still ? 'auto' : 'smooth' });
+  });
 }
 
 function setRoute() {
@@ -124,7 +178,7 @@ function openBook(index, page, trigger) {
   state.book = index;
   const album = albums[index];
   state.page = Number.isInteger(page) ? Math.max(0, Math.min(page, album.pages.length - 1)) : (state.bookmarks[album.id] || 0);
-  lastFocusedBook = trigger || document.querySelector(`[data-book="${album.id}"][data-page="${state.page}"]`) || document.querySelector(`[data-book="${album.id}"]`);
+  lastFocusedBook = trigger || document.querySelector(`[data-canonical][data-book="${album.id}"][data-page="${state.page}"]`) || document.querySelector(`[data-canonical][data-book="${album.id}"]`);
   state.visited.add(album.id);
   if (!dialog.open) dialog.showModal();
   renderPage(); updateProgress(); setRoute();
